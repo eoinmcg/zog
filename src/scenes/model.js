@@ -36,14 +36,24 @@ export default class Model extends Scene {
     this.lastStick = [0];
 
     console.log(state.equipment)
-    state.equipment.raygun.owned = true
-    state.equipment.glasses.owned = true
+    // state.equipment.hat = false
+    state.equipment.raygun.owned = false
+    state.equipment.glasses.owned = false
     this.model = new Player()
+    this.model.removeChild(this.model.hat)
+    this.model.hat.destroy()
   }
 
   update() {
     super.update()
     this.handleUiInput()
+    this.model.pos3D.x = 0
+
+    if (keyWasPressed('Digit1')) {
+      console.log('ChNAGE HAT')
+      this.model.hat.tile = 33
+      console.log(this.model)
+    }
 
   }
 
