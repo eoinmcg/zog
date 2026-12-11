@@ -75,8 +75,7 @@ async function gameInit() {
 
 
 function gameUpdate() {
-    if (waitingForFocus)
-    {
+    if (waitingForFocus) {
         if (mouseWasPressed(0) || document.hasFocus() && keyWasPressed('Space'))
         {
             waitingForFocus = false;

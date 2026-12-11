@@ -23,6 +23,6 @@
     "vite": "^8.3.0"
   },
   "dependencies": {
-    "littlejsengine": "^1.28.0"
+    "littlejsengine": "1.28.0"
   }
 }
