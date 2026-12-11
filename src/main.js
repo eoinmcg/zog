@@ -5,6 +5,7 @@ import {
   setTileDefaultBleed, setFontDefault,
   setCanvasFixedSize, setCanvasMaxSize,
   setShowSplashScreen, setDebugWatermark,
+  mouseWasPressed, keyWasPressed, inputClear,
   Render3DPlugin, render3D,
   WavedashPlugin, NewgroundsPlugin, Medal, medalsInit,
 } from "littlejsengine";
@@ -18,7 +19,10 @@ import keys from './data/keys.js';
 import medals from './data/medals'
 import DualMedal from './helpers/dualMedal'
 
+let waitingForFocus = !document.hasFocus();
+
 async function gameInit() {
+  window.focus();
   document.title = config.title
   setTileDefaultBleed(.5);
 
@@ -71,6 +75,16 @@ async function gameInit() {
 
 
 function gameUpdate() {
+    if (waitingForFocus)
+    {
+        if (mouseWasPressed(0) || document.hasFocus() && keyWasPressed('Space'))
+        {
+            waitingForFocus = false;
+            inputClear(); // eat this click so the menu doesn't see it
+        }
+        return; // skip menu/game logic this frame
+    }
+
   config.sceneManager.update();
 }
 

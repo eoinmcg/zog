@@ -88,12 +88,22 @@ export default class Portal extends EngineObject3D {
       ring.pos3D.z = -progress * 2;
       ring.rotation3D.z += .01;
     }
+
+    if (state.player && !state.level.exitReached && (this.pos3D.z > state.player.pos3D.z + 5)) {
+        this.playerEnters(state.player);
+    }
   }
 
   collideWithObject(o) {
     if (state.level.exitReached === true) return;
-
     if (o.name === 'player') {
+      this.playerEnters(o);
+    } else if (o?.type === 'baddie') {
+      o.destroy();
+    }
+  }
+
+  playerEnters(o) {
       o.hide();
       state.speed = 0;
       state.level.exitReached = true;
@@ -110,9 +120,7 @@ export default class Portal extends EngineObject3D {
         this.destroy();
       });
 
-    } else if (o?.type === 'baddie') {
-      o.destroy();
-    }
+
   }
 
   emitParticles() {

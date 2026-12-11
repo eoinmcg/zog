@@ -107,7 +107,7 @@ export default class Scene {
         || gamepadWasPressed(7)
         || gamepadWasPressed(14)
         || gamepadWasPressed(15)
-        || (!isTouchDevice && mouseWasPressed(0))  // only on real mouse
+        // || (!isTouchDevice && mouseWasPressed(0))  // only on real mouse
         || swipe === 'tap'
         || keyWasPressed('Space')) {
         this.uiInput = 'enter';

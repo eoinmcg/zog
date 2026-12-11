@@ -346,8 +346,8 @@ export default class Play extends Scene {
     if (input === 'down') pointer++;
 
     return (
-      pointer + 2
-    ) % 2;
+      pointer + 3
+    ) % 3;
   }
 
   handlePauseMenuSelection() {
@@ -355,7 +355,8 @@ export default class Play extends Scene {
 
     const actions = [
       () => { state.mute = !state.mute; },
-      () => { toggleFullscreen(); }
+      () => { toggleFullscreen(); },
+      () => { this.quitGame(); setPaused(false); },
     ];
 
     actions[this.pausedPointer]?.();
@@ -543,5 +544,14 @@ export default class Play extends Scene {
       false,
       WHITE
     );
+
+    font.drawText(
+      `QUIT`,
+      vec2(-4, yPos - 2),
+      0.6,
+      false,
+      WHITE
+    );
+
   }
 }
