@@ -6,6 +6,7 @@ import {
 import Baddie from './baddie';
 import Coin from './coin';
 import Heart from './heart';
+import config from '../data/config';
 import state from '../data/state';
 
 export default class Crate extends Baddie {
@@ -34,7 +35,7 @@ export default class Crate extends Baddie {
 
     if (state.lives <= 1) {
       new Heart(this.pos3D);
-    } else if (rand() > .9 && state.lives <= 2) {
+    } else if (rand() > .9 && state.lives < config.maxLives) {
       new Heart(this.pos3D);
     } else {
       new Coin(this.pos3D);

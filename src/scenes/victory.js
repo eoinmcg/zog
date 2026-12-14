@@ -13,6 +13,7 @@ import meteorShower from '../weather/meteorShower';
 import Alert from '../sprites/alert';
 import { dust, spark, buy } from '../helpers/particles';
 import { buildSwampBackdrop } from '../helpers/swampScene';
+import { playCricket, playFrog, playSizzle } from '../helpers/swampAudio';
 
 export default class Victory extends Scene {
   enter() {
@@ -23,6 +24,7 @@ export default class Victory extends Scene {
     this.swampStage = 0; // 0 = UFO arrives, 1 = beaming Krok down, 2 = Krok landed & celebrating
     this.elapsed = 0;
     this.smokeTick = 0;
+    this.ambienceTimer = .5;
     this.caption = '';
     this.captionStart = 0;
     this.showEndCard = false;
@@ -72,24 +74,22 @@ export default class Victory extends Scene {
     render3D.camera.lookAt(vec3(0));
 
     state.events.add(.8, () => new Alert({ text: 'Bye bye' }));
-    state.events.add(2.3, () => new Alert({ text: 'Planet Zog!' }));
+    state.events.add(2.2, () => new Alert({ text: 'Planet Zog!' }));
 
-    state.events.add(2.8, () => {
+    this.ufoJetPlayed = false;
+    this.swampCutScheduled = false;
+
+    state.events.add(2.5, () => {
       this.ufo = new EngineObject3D(
-        vec3(0, 0, -20),
+        vec3(0, .1, 0),
         config.models.ufo.mesh,
         null,
         pal.white.col
       );
       this.ufo.scale3D = vec3(.25);
       this.ufo.rotation3D.x = -PI * .4;
-      this.ufo.velocity3D = vec3(0, 0, .08);
+      this.ufo.velocity3D = vec3(0, .003, .06);
       config.medalByKey?.escapee?.unlock();
-    });
-
-    // Cut to Florida swamp homecoming!
-    state.events.add(6.2, () => {
-      this.startSwampAct();
     });
   }
 
@@ -158,7 +158,7 @@ export default class Victory extends Scene {
       this.swampStage = 2;
       config.sfx.play('score');
       buy(vec3(-1.1, 1.5, .6));
-      this.setCaption('PHEW! BACK IN TIME FOR SUPPER!');
+      this.setCaption('PHEW! BACK IN TIME FOR SWAMP CABBAGE!');
     });
 
     state.events.add(5.6, () => {
@@ -220,10 +220,20 @@ export default class Victory extends Scene {
     if (this.act === 1) {
       config.weather?.update();
       if (this.ufo && !this.ufo.destroyed) {
-        if (this.ufo.pos3D.z > 10) this.ufo.destroy();
-        else {
-          if (this.ufo.pos3D.z > 4 && this.ufo.pos3D.z < 6) config.sfx.play('jet');
-          this.ufo.rotation3D.z += .008;
+        // Gradually accelerate away from Planet Zog toward & past the camera
+        this.ufo.velocity3D.z = Math.min(.16, this.ufo.velocity3D.z + .001);
+        this.ufo.rotation3D.z += .015;
+
+        if (!this.ufoJetPlayed && this.ufo.pos3D.z > 2.5) {
+          this.ufoJetPlayed = true;
+          config.sfx.play('jet');
+        }
+        if (this.ufo.pos3D.z > 8) {
+          this.ufo.destroy();
+          if (!this.swampCutScheduled) {
+            this.swampCutScheduled = true;
+            state.events.add(.4, () => this.startSwampAct());
+          }
         }
       }
       if (this.zog) {
@@ -249,10 +259,18 @@ export default class Victory extends Scene {
       }
     }
 
-    // Lazy BBQ smoke + rare ember spark
+    // Lazy BBQ smoke + rare ember spark + gentle swamp ambience
     if (++this.smokeTick % (config.lowQuality ? 16 : 10) === 0) {
       dust(this.bbqPos.add(vec3(rand(-.4, .4), 1.35, rand(-.2, .2))));
       if (rand() > .93) spark(this.bbqPos.add(vec3(rand(-.25, .25), 1.35, 0)));
+    }
+    this.ambienceTimer -= timeDelta;
+    if (this.ambienceTimer <= 0) {
+      const r = rand();
+      if (r < .5) playCricket();
+      else if (r < .8) playSizzle();
+      else playFrog();
+      this.ambienceTimer = rand(.7, 1.3);
     }
     this.grillLight.intensity = 1.1 + Math.sin(time * 9) * .3;
     this.coals.color = hsl(.05 + Math.sin(time * 7) * .02, 1, .5 + Math.sin(time * 13) * .1);
@@ -325,7 +343,7 @@ export default class Victory extends Scene {
 
       const hint = isTouchDevice ? 'TAP TO RETURN TO TITLE' : 'PRESS SPACE / CLICK FOR TITLE';
       const fade = .55 + .45 * Math.sin(time * 4);
-      font.drawText(hint, vec2(0, -6.5), .55, true, WHITE.scale(1, fade));
+      // font.drawText(hint, vec2(0, -6.5), .55, true, WHITE.scale(1, fade));
     }
   }
 

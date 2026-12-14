@@ -1,5 +1,5 @@
 import config from "../data/config";
-import state from "../data/config";
+import state from "../data/state";
 
 export function playMusic(track, loop = true) {
   if (state.mute) return

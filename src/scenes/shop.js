@@ -388,11 +388,16 @@ export default class Shop extends Scene {
       state.equipment.hat.collected.push(tileIndex);
       o.name = 'New Hat';
       this.zoggy.say('stylish lid!', true);
-    } else {
+    } else if (state.lives < config.maxLives) {
       state.lives += 1;
       o.name = '+1 Life';
       tileIndex = 26; // heart tile
       this.zoggy.say("extra life!\ndon't waste it!", true);
+    } else {
+      state.score += 250;
+      o.name = '+250 Pts';
+      tileIndex = 20; // coin/score tile
+      this.zoggy.say('full on lives!\nhave some points!', true);
     }
 
     o.mesh = buildExtrude(tile(tileIndex, config.tileSize), vec2(1), .2);

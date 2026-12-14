@@ -113,7 +113,7 @@ export default class Alert extends EngineObject {
 
     if (this.imageFont) {
       // EngineImageFont rendering
-      this.imageFont.drawText(text, this.pos.add(vec2(0, -.2)), this.fontSize, true, this.outline);
+      this.imageFont.drawText(text, this.pos.add(vec2(0, -.1)), this.fontSize, true, this.outline);
       this.imageFont.drawText(text, this.pos, this.fontSize, true, this.col);
     } else {
       // Original font rendering

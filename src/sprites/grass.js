@@ -149,7 +149,7 @@ export default class Grass extends EngineObject3D {
       this.scale3D = vec3(s);
       this.rotation3D = vec3(-PI / 2, 0, 0);
       this.color = this.groundColor.scale(rand(.7, .9), 1);
-      const y = (state.level?.ground?.getHeightAt(x, z) || 0) + .05;
+      const y = (state.level?.groundObj?.getHeightAt(x, z) || 0) + .05;
       this.pos3D = vec3(x, y, z);
       return;
     }
@@ -167,7 +167,7 @@ export default class Grass extends EngineObject3D {
       ? WHITE.scale(shade, 1)
       : this.groundColor.scale(shade, 1);
 
-    const y = (state.level?.ground?.getHeightAt(x, z) || 0) - .35;
+    const y = (state.level?.groundObj?.getHeightAt(x, z) || 0) - .35;
     this.pos3D = vec3(x, y, z);
   }
 
@@ -175,9 +175,9 @@ export default class Grass extends EngineObject3D {
     this.velocity3D.z = state.speed;
     if (this.pos3D.z > render3D.camera.pos.z + 2) {
       this.respawn(false);
-    } else if (state.level?.ground?.hasHills) {
+    } else if (state.level?.groundObj?.hasHills) {
       const yOff = this.useProps ? -.35 : .05;
-      this.pos3D.y = state.level.ground.getHeightAt(this.pos3D.x, this.pos3D.z) + yOff;
+      this.pos3D.y = state.level.groundObj.getHeightAt(this.pos3D.x, this.pos3D.z) + yOff;
     }
   }
 }

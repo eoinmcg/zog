@@ -400,7 +400,7 @@ export default class Ground extends EngineObject3D {
     this.shouldScroll = usePattern || useLaneBorders || hasHills;
     this.wrapPeriod = hasHills ? HILL_PERIOD : PERIOD;
     this.castShadow = false;
-    state.level.ground = this;
+    state.level.groundObj = this;
 
     const tint = useThemes ? WHITE : groundCol;
     const outerZ = hasHills ? Z_CENTER : 0;

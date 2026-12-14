@@ -12,6 +12,10 @@ import config from '../data/config';
 import state from '../data/state';
 import { dust, spark, boom } from '../helpers/particles';
 import { buildSwampBackdrop } from '../helpers/swampScene';
+import {
+  playCricket, playFrog, playSizzle,
+  playUfoTheremin,
+} from '../helpers/swampAudio';
 
 export default class Intro extends Scene {
   enter() {
@@ -22,9 +26,12 @@ export default class Intro extends Scene {
     this.skipped = false;
     this.stage = 0;
     this.smokeTick = 0;
+    this.ambienceTimer = .25;
     this.caption = '';
     this.captionStart = 0;
-    this.showPunchline = false;
+    this.showSetupLine = false;
+    this.showPayoffLine = false;
+    this.payoffScale = 1.4;
 
     const swamp = buildSwampBackdrop();
     this.bbqPos = swamp.bbqPos;
@@ -32,7 +39,7 @@ export default class Intro extends Scene {
     this.coals = swamp.coals;
     this.fireflies = swamp.fireflies;
 
-    // Krok (she/her) facing right toward her BBQ
+    // Kroki (she/her) facing right toward her BBQ
     this.krok = new EngineObject3D(
       vec3(-1.1, 1.05, .6),
       buildExtrude(tile(1, config.tileSize), vec2(1), .2)
@@ -81,38 +88,65 @@ export default class Intro extends Scene {
     render3D.camera.pos = this.camPos.copy();
     render3D.camera.lookAt(this.camLook);
 
-    // Timeline choreography
+    // Cartoon comic timing (~15s total)
+    // Stage 0 (0.0 - 4.2s): Peaceful swamp BBQ setup
     this.setCaption("SOMEWHERE IN THE SWAMPLAND,\nKROKI BE CHILLIN' AT THE BBQ...");
 
-    state.events.add(3.0, () => {
+    // Stage 1 (4.2s): Hard music cut! UFO zips in fast + interruption caption hits immediately
+    state.events.add(4.2, () => {
       this.stage = 1;
       config.sfx.play('jet');
+      this.setCaption("'TIL A UFO RUDELY INTERRUPTS!");
     });
 
-    state.events.add(4.1, () => {
+    // Stage 2 (5.0s): "Uh-oh" comedic freeze beat (0.8s of tense silence + green light)
+    state.events.add(5.0, () => {
       this.stage = 2;
-      config.sfx.play('teleport');
-      state.shake = .55;
-      this.setCaption("'TIL A UFO SWOOPS IN AND\nWOOSHES HER OFF INTO OUTER SPACE!");
+      this.ufoLight.intensity = 2.2;
     });
 
-    state.events.add(6.1, () => {
+    // Stage 3 (5.8s): Tractor beam slams on + Kroki gets yoinked!
+    state.events.add(5.8, () => {
       this.stage = 3;
+      config.sfx.play('teleport');
+      playUfoTheremin(1.15);
+      state.shake = .55;
+    });
+
+    // Stage 4 (8.6s): Pop! Sucked inside saucer + brief smug hover beat
+    state.events.add(8.6, () => {
+      this.stage = 4;
       if (this.krok && !this.krok.destroyed) {
-        boom(this.krok.pos3D.copy(), 0);
+        boom(vec3(-1.1, 4.7, .6), 0);
+        config.sfx.play('explosion');
         this.krok.destroy();
       }
+    });
+
+    // Stage 5 (9.0s): UFO zips off into space
+    state.events.add(9.0, () => {
+      this.stage = 5;
       config.sfx.play('jet');
     });
 
-    state.events.add(7.3, () => {
-      this.stage = 4;
+    // Stage 6 (10.8s): Punchline setup line appears alone
+    state.events.add(10.8, () => {
+      this.stage = 6;
+      if (this.ufo && !this.ufo.destroyed) {
+        this.ufo.destroy();
+      }
       this.caption = '';
-      this.showPunchline = true;
-      config.sfx.play('score');
+      this.showSetupLine = true;
     });
 
-    state.events.add(10.5, () => {
+    // Stage 7 (12.0s): Payoff slams in!
+    state.events.add(12.0, () => {
+      this.stage = 7;
+      this.showPayoffLine = true;
+      this.payoffScale = 1.4;
+    });
+
+    state.events.add(15.0, () => {
       this.finish();
     });
   }
@@ -126,7 +160,8 @@ export default class Intro extends Scene {
     if (this.skipped) return;
     this.skipped = true;
     config.swipe.clear();
-    config.sceneManager.changeScene('Play');
+    // force = true so SceneManager's 1s debounce can never swallow Play transition
+    config.sceneManager.changeScene('Play', {}, 'complete', true);
   }
 
   update() {
@@ -166,46 +201,75 @@ export default class Intro extends Scene {
       this.ufo.rotation3D.z += .045;
     }
 
+    const hoverPos = vec3(-1.1, 5.5, .6);
+
     if (this.stage === 0) {
+      // Quiet swamp night crickets (+ occasional soft sizzle/frog) — cuts dead when UFO arrives
+      this.ambienceTimer -= timeDelta;
+      if (this.ambienceTimer <= 0) {
+        const r = rand();
+        if (r < .65) playCricket();
+        else if (r < .85) playSizzle();
+        else playFrog();
+        this.ambienceTimer = rand(.4, .85);
+      }
+
       if (this.krok && !this.krok.destroyed) {
         this.krok.pos3D.y = 1.05 + Math.abs(Math.sin(time * 4)) * .15;
       }
-      this.camPos.z = lerp(this.camPos.z, 8.5, .012);
+      this.camPos.z = lerp(this.camPos.z, 8.6, .01);
     } else if (this.stage === 1) {
-      const hoverPos = vec3(-1.1, 5.5, .6);
-      this.ufo.pos3D = this.ufo.pos3D.lerp(hoverPos, .08);
-      this.ufoLight.intensity = lerp(this.ufoLight.intensity, 1.9, .08);
-      this.camLook = this.camLook.lerp(vec3(-.4, 2.7, .5), .05);
-      if (this.krok && !this.krok.destroyed) {
-        this.krok.rotation3D.y = lerp(this.krok.rotation3D.y, .1, .1);
-      }
+      // UFO snaps briskly into hover right overhead
+      this.ufo.pos3D = this.ufo.pos3D.lerp(hoverPos, .14);
+      this.camLook = this.camLook.lerp(vec3(-.4, 2.7, .5), .07);
     } else if (this.stage === 2) {
-      const hoverPos = vec3(-1.1, 5.5, .6);
-      this.ufo.pos3D = this.ufo.pos3D.lerp(hoverPos, .1);
+      // Comedic "uh-oh" freeze beat: UFO locked overhead, green glow on, Kroki freezes in place
+      this.ufo.pos3D = this.ufo.pos3D.lerp(hoverPos, .2);
+      if (this.krok && !this.krok.destroyed) {
+        this.krok.pos3D.y = lerp(this.krok.pos3D.y, 1.05, .25);
+        this.krok.rotation3D.z = Math.sin(time * 38) * .04; // tiny nervous shiver
+      }
+      this.camLook = this.camLook.lerp(vec3(-.7, 2.9, .6), .08);
+    } else if (this.stage === 3) {
+      // Tractor beam slams on and hoists spinning Kroki into the saucer belly
+      this.ufo.pos3D = this.ufo.pos3D.lerp(hoverPos, .2);
       this.ufoLight.intensity = 2.6 + Math.sin(time * 24) * .5;
 
       const pulse = 1 + Math.sin(time * 18) * .07;
-      this.beam.scale3D = this.beam.scale3D.lerp(vec3(pulse, 1, pulse), .18);
+      this.beam.scale3D = this.beam.scale3D.lerp(vec3(pulse, 1, pulse), .2);
 
       if (this.krok && !this.krok.destroyed) {
-        this.krok.pos3D.y = lerp(this.krok.pos3D.y, 5.4, .036);
-        this.krok.rotation3D.y += .24;
-        this.krok.rotation3D.z = Math.sin(time * 22) * .3;
+        this.krok.pos3D.y = lerp(this.krok.pos3D.y, 4.65, .024);
+        this.krok.rotation3D.y += .2;
+        this.krok.rotation3D.z = Math.sin(time * 18) * .25;
+        if (this.krok.pos3D.y > 3.2) {
+          const t = Math.max(0, 1 - (this.krok.pos3D.y - 3.2) / 1.45);
+          this.krok.scale3D = vec3(Math.max(.001, 1.55 * t));
+        }
         if (this.smokeTick % 6 === 0) spark(this.krok.pos3D.copy());
       }
-      this.camLook = this.camLook.lerp(vec3(-.9, 3.6, .6), .06);
-    } else if (this.stage === 3) {
-      this.beam.scale3D = this.beam.scale3D.lerp(vec3(.001), .25);
-      this.ufoLight.intensity = lerp(this.ufoLight.intensity, 0, .15);
-      if (this.ufo && !this.ufo.destroyed) {
-        this.ufo.pos3D.y += .34;
-        this.ufo.pos3D.z -= .45;
-        this.ufo.pos3D.x -= .12;
-      }
-      this.camLook = this.camLook.lerp(vec3(-.8, 5.5, -6), .04);
+      this.camLook = this.camLook.lerp(vec3(-.9, 3.6, .6), .05);
     } else if (this.stage === 4) {
+      // Beam snaps off, smug 0.4s pause before blast-off
+      this.beam.scale3D = this.beam.scale3D.lerp(vec3(.001), .35);
+      this.ufoLight.intensity = lerp(this.ufoLight.intensity, 0, .2);
+    } else if (this.stage === 5) {
+      // UFO blasts off fast into the sunset sky
+      this.beam.scale3D = vec3(.001);
+      this.ufoLight.intensity = 0;
+      if (this.ufo && !this.ufo.destroyed) {
+        this.ufo.pos3D.y += .38;
+        this.ufo.pos3D.z -= .55;
+        this.ufo.pos3D.x -= .14;
+      }
+      this.camLook = this.camLook.lerp(vec3(-.8, 5.5, -6), .045);
+    } else {
+      // Stages 6 & 7: Quiet twilight sky for Momma's advice two-beat punchline
       this.beam.scale3D = vec3(.001);
       this.camLook = this.camLook.lerp(vec3(0, 6.5, -10), .03);
+      if (this.showPayoffLine) {
+        this.payoffScale = lerp(this.payoffScale, 1, .18);
+      }
     }
 
     state.shake = Math.max(0, state.shake - timeDelta * 4);
@@ -219,10 +283,10 @@ export default class Intro extends Scene {
     const font = engineImageFont;
 
     if (this.caption) {
-      const chars = Math.min(this.caption.length, Math.floor((this.elapsed - this.captionStart) * 34));
+      const chars = Math.min(this.caption.length, Math.floor((this.elapsed - this.captionStart) * 32));
       const shownLines = this.caption.slice(0, chars).split('\n');
 
-      drawRect(vec2(0, -9.6), vec2(44, 4.0), new Color(0, 0, 0, .65));
+      drawRect(vec2(0, -9.6), vec2(100, 4.0), new Color(0, 0, 0, .65));
       shownLines.forEach((line, idx) => {
         const y = -8.8 - idx * 1.35;
         font.drawText(line, vec2(0, y - .1), .62, true, BLACK);
@@ -230,15 +294,17 @@ export default class Intro extends Scene {
       });
     }
 
-    if (this.showPunchline) {
-      drawRect(vec2(0, 1.2), vec2(44, 8.5), new Color(0, 0, 0, .58));
+    if (this.showSetupLine) {
+      drawRect(vec2(0, 1.2), vec2(100, 8.5), new Color(0, 0, 0, .68));
 
-      font.drawText('MOMMA ALWAYS SAID:', vec2(0, 3.1), .75, true, BLACK);
-      font.drawText('MOMMA ALWAYS SAID:', vec2(0, 3.2), .75, true, WHITE);
+      font.drawText("NOBODY RUINS KROKI'S BBQ.", vec2(0, 3.1), .72, true, BLACK);
+      font.drawText("NOBODY RUINS KROKI'S BBQ.", vec2(0, 3.2), .72, true, WHITE);
 
-      const pulse = 1 + Math.sin(time * 6) * .04;
-      drawText('ZIG-ZAG TO ESCAPE!', vec2(.1, -.5), 2.5 * pulse, BLACK, 0, BLACK, 'center', config.font);
-      drawText('ZIG-ZAG TO ESCAPE!', vec2(0, -.4), 2.5 * pulse, YELLOW, 0, BLACK, 'center', config.font);
+      if (this.showPayoffLine) {
+        const pulse = this.payoffScale * (1 + Math.sin(time * 6) * .03);
+        drawText('ESCAPE FROM ZOG!', vec2(.1, -.5), 2.5 * pulse, BLACK, 0, BLACK, 'center', config.font);
+        drawText('ESCAPE FROM ZOG!', vec2(0, -.4), 2.5 * pulse, YELLOW, 0, BLACK, 'center', config.font);
+      }
     }
 
     const skipHint = isTouchDevice ? 'TAP TO SKIP' : 'SPACE / CLICK TO SKIP';

@@ -73,7 +73,7 @@ export default class Coin extends EngineObject3D {
         new Alert({
           text: 'CLEAN SWEEP! +2C',
           pos: vec2(0, 6.2),
-          fontSize: .65,
+          fontSize: .6,
           imageFont: engineImageFont,
           col: 'yellow',
           outline: 'black',

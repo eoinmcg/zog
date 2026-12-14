@@ -10,6 +10,7 @@ export default {
   palette: palette,
   maxX: 12,
   maxY: 9,
+  maxLives: 3,
   font: 'Orbitron-ExtraBold',
   startScene: 'Splash',
   swipe: new Swiper(),
