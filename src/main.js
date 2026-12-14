@@ -4,7 +4,7 @@ import {
   engineInit, vec2,
   setTileDefaultBleed, setFontDefault,
   setCanvasFixedSize, setCanvasMaxSize, setCameraScale,
-  setShowSplashScreen, setDebugWatermark, isTouchDevice,
+  setShowSplashScreen, setLoadingScreen, setDebugWatermark, isTouchDevice,
   mouseWasPressed, inputClear,
   Render3DPlugin, render3D,
   WavedashPlugin, NewgroundsPlugin, Medal, medalsInit,
@@ -12,7 +12,7 @@ import {
 
 import config from "./data/config";
 import state from "./data/state";
-import { preloadAudio, preloadFont, preloadModels } from "./helpers/loaders";
+import { preloadAudio, preloadFont, preloadModels, setLoadProgress } from "./helpers/loaders";
 import favIcon from "./helpers/favicon";
 import SceneManager from "./core/sceneManager";
 import keys from './data/keys.js';
@@ -49,6 +49,7 @@ async function gameInit() {
   config.sceneManager = new SceneManager()
   config.sceneManager.changeScene(config.startScene);
 
+  setLoadProgress(100);
   const loadingDiv = document.querySelector('.loading');
   if (loadingDiv) {
     loadingDiv.remove();
@@ -111,6 +112,7 @@ function gameRenderPost() {
 }
 
 async function startGame() {
+  setLoadingScreen(undefined);
   engineInit(
     gameInit,
     gameUpdate,
@@ -134,7 +136,9 @@ if (params.s) {
 }
 
 await preloadFont()
+setLoadProgress(10)
 config.models = await preloadModels(config.modelPaths)
+setLoadProgress(25)
 preloadAudio(startGame)
 
 

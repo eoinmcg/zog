@@ -1,8 +1,13 @@
 import { parseGLTF } from "littlejsengine";
 import config from "../data/config";
 
-const loadingDiv = document.querySelector(".loading");
 const progressDiv = document.querySelector(".progress");
+
+export function setLoadProgress(percent) {
+  if (progressDiv) {
+    progressDiv.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+  }
+}
 
 export async function preloadAudio(callback) {
   const trackPaths = config.trackPaths;
@@ -10,9 +15,7 @@ export async function preloadAudio(callback) {
   config.audioLoaded = 0;
 
   if (!trackPaths.length) {
-    if (loadingDiv && loadingDiv.parentNode) {
-      loadingDiv.parentNode.removeChild(loadingDiv);
-    }
+    setLoadProgress(90);
     if (callback) callback();
     return;
   }
@@ -22,35 +25,24 @@ export async function preloadAudio(callback) {
     audio.preload = "auto";
     audio.src = 'music/' + trackPath;
 
-    audio.addEventListener(
-      "canplaythrough",
-      () => {
-        config.audioLoaded += 1;
-        const progress = (config.audioLoaded / trackPaths.length) * 100;
-        progressDiv.style.width = `${progress}%`;
+    const onTrackDone = () => {
+      config.audioLoaded += 1;
+      const progress = 25 + (config.audioLoaded / trackPaths.length) * 65;
+      setLoadProgress(progress);
 
-        if (config.audioLoaded === trackPaths.length) {
-          config.tracksReady = true;
-          if (loadingDiv && loadingDiv.parentNode) {
-            loadingDiv.parentNode.removeChild(loadingDiv);
-          }
-          if (callback) callback();
-        }
-      },
-      { once: true },
-    ); // Remove listener after firing once
+      if (config.audioLoaded === trackPaths.length) {
+        config.tracksReady = true;
+        if (callback) callback();
+      }
+    };
+
+    audio.addEventListener("canplaythrough", onTrackDone, { once: true });
 
     audio.addEventListener(
       "error",
       (e) => {
         console.error(`Failed to load ${trackPath}:`, e);
-        config.audioLoaded += 1; // Count as loaded to prevent hanging
-        const progress = (config.audioLoaded / trackPaths.length) * 100;
-        progressDiv.style.width = `${progress}%`;
-
-        if (config.audioLoaded === trackPaths.length) {
-          if (callback) callback();
-        }
+        onTrackDone();
       },
       { once: true },
     );
