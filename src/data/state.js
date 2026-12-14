@@ -18,6 +18,7 @@ const createState = () => ({
   waves: new Map(),
   player: null,
   gameOver: false,
+  continued: false,
   levelExitReached: false,
   hitStop: false,
   newHiscore: false,

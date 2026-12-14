@@ -107,8 +107,7 @@ export default class Player extends EngineObject3D {
       this.jumpsLeft = this.jetpack?.current
     }
 
-    const swiper = config.swipe;
-    const swipeDir = (swiper && swiper.dir === 'tap') ? swiper.screen : false
+    const swipeDir = config.swipe?.consume()?.dir || false;
 
     // Conventional left/right movement
     const keyboardX =
@@ -131,7 +130,6 @@ export default class Player extends EngineObject3D {
       keyWasPressed('ArrowDown') ||
       keyWasPressed('KeyS') ||
       keyWasPressed('KeyX') ||
-      swipeDir === 'left' ||
       (isUsingGamepad && (
         mouseWasPressed(0) ||
         gamepadWasPressed(13) ||
@@ -144,7 +142,7 @@ export default class Player extends EngineObject3D {
       keyWasPressed('ArrowUp') ||
       keyWasPressed('KeyW') ||
       keyWasPressed('KeyZ') ||
-      swipeDir === 'right' ||
+      swipeDir === 'up' ||
       (isUsingGamepad && (
         mouseWasPressed(1) ||
         stickY > 0 ||
@@ -162,6 +160,19 @@ export default class Player extends EngineObject3D {
       actionTriggered = true;
       config.sfx?.play('jump');
       if (isGrounded) dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
+    }
+
+    // Mobile swipe left/right sets direction directly (Subway Surfers style)
+    if (swipeDir === 'left' || swipeDir === 'right') {
+      const newDir = swipeDir === 'left' ? -1 : 1;
+      if (this.facingDir !== newDir) {
+        this.facingDir = newDir;
+        config.sfx?.play('jump');
+        if (isGrounded) {
+          dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
+        }
+      }
+      actionTriggered = true;
     }
 
     // Directional input overrides the current facing direction
@@ -190,6 +201,11 @@ export default class Player extends EngineObject3D {
         this.jetpack.spark = .3
       }
       actionTriggered = true;
+    }
+
+    // Fast-fall on swipe down while airborne
+    if (swipeDir === 'down' && !isGrounded) {
+      v.y = -this.maxFall;
     }
 
     // Gravity & Velocity Clamping

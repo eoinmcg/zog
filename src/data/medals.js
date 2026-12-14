@@ -34,5 +34,13 @@ export default {
     // src: 'medals/escape.png',
     ng: 94122,
     wd: 'escapee',
+  },
+  unstoppable: {
+    id: 4,
+    name: 'Unstoppable',
+    desc: 'Escape planet Zog without continuing!',
+    icon: '🔥',
+    // ng: add Newgrounds medal ID when created
+    wd: 'unstoppable',
   }
 }

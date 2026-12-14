@@ -1,4 +1,6 @@
 
+const SWIPE_THRESHOLD = 22;
+
 export default class Swiper {
   constructor() {
     if (Swiper.instance) return Swiper.instance;
@@ -33,15 +35,13 @@ export default class Swiper {
 
 
   start = (e) => {
-    // Ignore additional fingers.
-    if (this.touchId !== null) return;
+    // Ignore additional fingers unless the previous touch already completed a swipe.
+    if (this.touchId !== null && !this.swiped) return;
 
     const t = e.changedTouches[0];
     if (!t) return;
 
-    // Reset previous gesture.
-    this.dir = null;
-
+    this.swiped = false;
     this.touchId = t.identifier;
 
     this.sx = this.lx = t.clientX;
@@ -64,6 +64,20 @@ export default class Swiper {
 
     this.lx = t.clientX;
     this.ly = t.clientY;
+
+    if (this.swiped) return;
+
+    const dx = this.sx - this.lx;
+    const dy = this.sy - this.ly;
+    const ax = Math.abs(dx);
+    const ay = Math.abs(dy);
+
+    if (Math.max(ax, ay) >= SWIPE_THRESHOLD) {
+      this.dir = ax > ay
+        ? (dx > 0 ? 'left' : 'right')
+        : (dy > 0 ? 'up' : 'down');
+      this.swiped = true;
+    }
   }
 
   end = (e) => {
@@ -78,20 +92,22 @@ export default class Swiper {
     this.lx = t.clientX;
     this.ly = t.clientY;
 
-    const dx = this.sx - this.lx;
-    const dy = this.sy - this.ly;
+    if (!this.swiped) {
+      const dx = this.sx - this.lx;
+      const dy = this.sy - this.ly;
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
 
-    const ax = Math.abs(dx);
-    const ay = Math.abs(dy);
-
-    this.dir =
-      Math.max(ax, ay) < 20
-        ? 'tap'
-        : ax > ay
-          ? (dx > 0 ? 'left' : 'right')
-          : (dy > 0 ? 'up' : 'down');
+      this.dir =
+        Math.max(ax, ay) < SWIPE_THRESHOLD
+          ? 'tap'
+          : ax > ay
+            ? (dx > 0 ? 'left' : 'right')
+            : (dy > 0 ? 'up' : 'down');
+    }
 
     this.touchId = null;
+    this.swiped = false;
   }
 
   cancel = (e) => {
@@ -106,7 +122,7 @@ export default class Swiper {
     }
   }
 
-  // Read a gesture exactly once.
+  // Read a gesture exactly once without interrupting an active touch.
   consume() {
     if (!this.dir) return null;
 
@@ -132,5 +148,6 @@ export default class Swiper {
     this.screen = null;
 
     this.touchId = null;
+    this.swiped = false;
   }
 }

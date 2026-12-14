@@ -70,25 +70,25 @@ export default class Scene {
       || swipe === 'up'
       || (this.lastStickY > 0 && stick.y === 0)) {
       this.uiInput = 'up';
-      config.swipe.clear();
+      config.swipe.consume();
     }
     if (keyWasPressed('ArrowDown')
       || swipe === 'down'
       || (this.lastStickY < 0 && stick.y === 0)) {
       this.uiInput = 'down';
-      config.swipe.clear();
+      config.swipe.consume();
     }
     if (keyWasPressed('ArrowLeft')
       || swipe === 'left'
       || (this.lastStickX < 0 && stick.x === 0)) {
       this.uiInput = 'left';
-      config.swipe.clear();
+      config.swipe.consume();
     }
     if (keyWasPressed('ArrowRight')
       || swipe === 'right'
       || (this.lastStickX > 0 && stick.x === 0)) {
       this.uiInput = 'right';
-      config.swipe.clear();
+      config.swipe.consume();
     }
 
     // Only check enter if no directional swipe was already handled
@@ -111,7 +111,7 @@ export default class Scene {
         || swipe === 'tap'
         || keyWasPressed('Space')) {
         this.uiInput = 'enter';
-        config.swipe.clear();
+        config.swipe.consume();
       }
     }
 

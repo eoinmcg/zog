@@ -91,8 +91,8 @@ export default class Help extends Scene {
     const pos = 'left'
 
     if (isTouchDevice) {
-      drawText('Tap left - ZigZag', vec2(0, 6), 1.5, WHITE, 0, BLACK, pos)
-      drawText('Tap right - Jump', vec2(0, 4), 1.5, WHITE, 0, BLACK, pos)
+      drawText('Swipe Left/Right - Move', vec2(-8, 6), 1.5, WHITE, 0, BLACK, pos)
+      drawText('Swipe Up - Jump', vec2(-8, 4), 1.5, WHITE, 0, BLACK, pos)
     } else {
       drawText('[x]  ZigZag', vec2(-8, 6), 1.5, WHITE, 0, BLACK, pos)
       drawText('[z]  Jump', vec2(-8, 4), 1.5, WHITE, 0, BLACK, pos)

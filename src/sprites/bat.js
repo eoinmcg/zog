@@ -18,10 +18,11 @@ export default class Bat extends Baddie {
       scale: vec3(2)
     });
 
-    this.baseY = this.pos3D.y;
+    this.minY = this.scale3D.y * .5 + .25;
     this.bobSpeed = rand(2, 4);
-    this.bobHeight = rand(1, 3);
+    this.bobHeight = rand(1, 2.2);
     this.bobPhase = rand(0, PI * 2);
+    this.baseY = Math.max(this.pos3D.y, this.minY + this.bobHeight);
   }
 
   update() {
@@ -29,10 +30,9 @@ export default class Bat extends Baddie {
 
     super.update();
 
-    this.pos3D.y =
-      this.baseY +
-      sin(time * this.bobSpeed + this.bobPhase) * this.bobHeight;
-    this.rotation3D.z = sin(time * this.bobSpeed + this.bobPhase) * .15;
+    const bob = sin(time * this.bobSpeed + this.bobPhase);
+    this.pos3D.y = Math.max(this.minY, this.baseY + bob * this.bobHeight);
+    this.rotation3D.z = bob * .15;
 
     if (rand() > (config.lowQuality ? .94 : .85)) { spark(this.pos3D) }
   }

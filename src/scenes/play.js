@@ -120,8 +120,8 @@ export default class Play extends Scene {
 
     if (state.currentLevel === 1) {
       const mobile = [
-        'Tap left to zigzag',
-        'Tap right to jump',
+        'Swipe left/right',
+        'Swipe up to jump',
       ];
 
       const desktop = [
@@ -267,7 +267,9 @@ export default class Play extends Scene {
   }
 
   updatePost() {
-    this.handleUiInput();
+    if (paused || state.gameOver) {
+      this.handleUiInput();
+    }
     this.handlePauseInput();
 
     if (state.gameOver) {
@@ -338,6 +340,7 @@ export default class Play extends Scene {
     const level = state.currentLevel
     resetState();
     state.currentLevel = level
+    state.continued = true;
     config.sceneManager.changeScene('Play');
   }
 

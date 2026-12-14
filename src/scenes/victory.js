@@ -90,6 +90,9 @@ export default class Victory extends Scene {
       this.ufo.rotation3D.x = -PI * .4;
       this.ufo.velocity3D = vec3(0, .003, .06);
       config.medalByKey?.escapee?.unlock();
+      if (!state.continued) {
+        config.medalByKey?.unstoppable?.unlock();
+      }
     });
   }
 
