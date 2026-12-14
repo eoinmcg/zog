@@ -75,9 +75,6 @@ export default class Play extends Scene {
 
     state.level.setUp();
     this.initWeather(state.level.weather);
-    state.events.add(.1,() => {
-    this.initWeather(state.level.weather);
-    } )
 
     state.levelCoinsCollected = 0
 
@@ -180,7 +177,7 @@ export default class Play extends Scene {
     }
     state.level.percentComplete = (state.level.completed / state.level.distance) * 100
 
-    if (!state.level.complete && !state.gameOver) {
+    if (!state.level.isFinished && !state.gameOver) {
       updateLevelPhases(state.level, timeDelta, spawners);
     }
     this.updateCamera();
@@ -268,11 +265,6 @@ export default class Play extends Scene {
     if (state.gameOver) {
       this.handleGameOverInput();
       return
-    }
-
-    if (state.gameOver && time > state.gameOver + 2 && this.skip) {
-      this.restartGame();
-      return;
     }
 
 

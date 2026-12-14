@@ -7,15 +7,18 @@ import { boom, spark } from '../helpers/particles';
 import config from '../data/config';
 import state from '../data/state';
 
+let totemBoxMesh;
+let totemMaskMesh;
+
 export default class Totem extends EngineObject3D {
   constructor(pos) {
 
     pos = pos || vec3(rand(-12, 12), 2, -100);
-    const shape = buildBox(vec3(1, 7, 1));
+    totemBoxMesh ||= buildBox(vec3(1, 7, 1));
     const texture = tile(31, config.tileSize)
     const col = config.palette.plum.col;
 
-    super(pos, shape, texture, col)
+    super(pos, totemBoxMesh, texture, col)
 
     this.name = 'enemy';
     this.type = 'totem';
@@ -26,8 +29,8 @@ export default class Totem extends EngineObject3D {
     // const frames = [60, 61]
     // const frames = [28, 29]
     // const frames = [60]
-    const frames = [53]
-    this.masks = frames.map(i => buildExtrude(tile(i, config.tileSize), vec2(1.4), .1))
+    totemMaskMesh ||= buildExtrude(tile(53, config.tileSize), vec2(1.4), .1);
+    this.masks = [totemMaskMesh];
     this.head = this.addChild(new EngineObject3D(vec3(-.05, 3.05, .5), this.masks[0]))
     this.setCollision(true, true);
 

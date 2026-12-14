@@ -9,6 +9,10 @@ import config from '../data/config';
 import state from '../data/state';
 import { boom, spark } from '../helpers/particles';
 
+let coneMesh;
+let cylinderMesh;
+const brickTextureCache = new Map();
+
 export default class Obstacle extends EngineObject3D {
   constructor(pos3D, size = 1, long = 1, angles = 3) {
 
@@ -29,10 +33,12 @@ export default class Obstacle extends EngineObject3D {
 
     let zRot;
     if (settings?.shape === 'spike') {
-      shape = buildCone(1, 1)
+      coneMesh ||= buildCone(1, 1);
+      shape = coneMesh;
       zRot = PI * .5 * randSign();
     } else {
-      shape = buildCylinder(1, 1)
+      cylinderMesh ||= buildCylinder(1, 1);
+      shape = cylinderMesh;
       switch (randInt(angles)) {
         case 0: zRot = 0; break;
         case 1: zRot = PI * .25 * randSign(); break;
@@ -130,6 +136,8 @@ export default class Obstacle extends EngineObject3D {
 }
 
 function makeBrickTexture(col = 'poop') {
+  let cached = brickTextureCache.get(col);
+  if (cached) return cached;
   const size = 64, context = createCanvasContext(size);
   context.fillStyle = hsl(.05, .4, .3);
   context.fillRect(0, 0, size, size);
@@ -138,5 +146,7 @@ function makeBrickTexture(col = 'poop') {
   for (let row = 4; row--;)
     for (let col = 5; col--;)
       context.fillRect(col * 32 + (row & 1) * 8 - 8, row * 16, 30, 14);
-  return new TextureInfo(context.canvas, true, true); // wrap, so uvs repeat
+  cached = new TextureInfo(context.canvas, true, true); // wrap, so uvs repeat
+  brickTextureCache.set(col, cached);
+  return cached;
 }

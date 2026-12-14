@@ -13,7 +13,6 @@ export default class Crate extends Baddie {
     super(pos, {
       animFrames: [27],
       animSpeed: 10,
-      scale: vec3(2, 4, 2),
       health: 1,
       value: 10,
       type: 'crate',
@@ -35,7 +34,7 @@ export default class Crate extends Baddie {
 
     if (state.lives <= 1) {
       new Heart(this.pos3D);
-    } else if (rand() > .9 && state.lives <= 1) {
+    } else if (rand() > .9 && state.lives <= 2) {
       new Heart(this.pos3D);
     } else {
       new Coin(this.pos3D);

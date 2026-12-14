@@ -235,7 +235,7 @@ export default class Player extends EngineObject3D {
   }
 
   render() {
-    if (state.levelExitReached || this.hidden) return
+    if (state.level?.exitReached || this.hidden) return
 
     super.render()
   }
@@ -345,7 +345,7 @@ export default class Player extends EngineObject3D {
     state.gameOver = time
 
     if (this.hat) this.hat.flyOff(vec3(.05, .5, .04));
-    if (this.jetPack) this.jetPack.flyOff(vec3(.05, .05, .04));
+    if (this.jetpack) this.jetpack.flyOff(vec3(.05, .05, .04));
     if (this.gun) this.gun.flyOff(vec3(.09, .20, .08));
     if (this.glasses) this.glasses.flyOff(vec3(.09, .20, .08));
     new Ded(this.pos3D.add(vec3(0, -.3, 1)))

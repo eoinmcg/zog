@@ -1,25 +1,25 @@
 import {
   EngineObject3D, buildExtrude, Light3D,
-  tile, vec2, vec3, YELLOW
+  tile, vec2, vec3, rand, YELLOW
 } from 'littlejsengine'
 
 import config from "../data/config";
 import state from "../data/state";
-import { collect, boom } from "../helpers/particles";
+import { collect } from "../helpers/particles";
+
+let coinMesh;
 
 export default class Coin extends EngineObject3D {
 
   constructor(pos) {
 
-    const frameIndices = [20]
-    const frames = frameIndices.map(i => buildExtrude(tile(i, config.tileSize), vec2(1), .2));
+    coinMesh ||= buildExtrude(tile(20, config.tileSize), vec2(1), .2);
     pos = pos || vec3(rand(-5, 5), 1, -50)
 
-
-    super(pos, frames[0])
+    super(pos, coinMesh)
     this.color = YELLOW
 
-    this.setCollision(true, true)
+    this.setCollision(true, false)
 
     this.size3D = vec3(this.size3D.x * 4)
 
@@ -35,6 +35,10 @@ export default class Coin extends EngineObject3D {
     this.velocity3D = vec3(0, 0, state.speed);
 
     super.update()
+
+    if (this.pos3D.z > 10) {
+      this.destroy()
+    }
   }
 
 

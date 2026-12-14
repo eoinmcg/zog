@@ -1,24 +1,25 @@
 import {
   EngineObject3D, buildExtrude, Light3D,
-  tile, vec2, vec3, WHITE
+  tile, vec2, vec3, rand, WHITE
 } from 'littlejsengine'
 
 import config from "../data/config";
 import state from "../data/state";
 import { boom } from "../helpers/particles";
 
+let heartMesh;
+
 export default class Heart extends EngineObject3D {
 
   constructor(pos) {
 
-    const frameIndices = [26]
-    const frames = frameIndices.map(i => buildExtrude(tile(i, config.tileSize), vec2(1), .2));
+    heartMesh ||= buildExtrude(tile(26, config.tileSize), vec2(1), .2);
     pos = pos || vec3(rand(-5, 5), 1, -50)
 
-    super(pos, frames[0])
+    super(pos, heartMesh)
     this.color = WHITE
 
-    this.setCollision(true, true)
+    this.setCollision(true, false)
 
     this.size3D = vec3(this.size3D.x * 4)
 
@@ -34,6 +35,10 @@ export default class Heart extends EngineObject3D {
     this.velocity3D = vec3(0, 0, state.speed * .7);
 
     super.update()
+
+    if (this.pos3D.z > 10) {
+      this.destroy()
+    }
   }
 
 

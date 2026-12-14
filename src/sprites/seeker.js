@@ -14,7 +14,6 @@ export default class Seeker extends Baddie {
       animSpeed: 10,
       health: 1,
       value: 20,
-      scale: vec3(2),
       type: 'seeker',
       scale: vec3(2)
     });

@@ -14,7 +14,6 @@ export default class Crawler extends Baddie {
       animSpeed: 10,
       health: 0,
       value: 10,
-      scale: vec3(2),
       type: 'drone',
       scale: vec3(2)
     });

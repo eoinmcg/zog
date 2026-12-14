@@ -8,6 +8,18 @@ import config from '../data/config';
 import state from '../data/state';
 import { boom, spark, fire } from '../helpers/particles';
 
+const extrudeMeshCache = new Map();
+
+function getExtrudeMesh(tileIndex, extrudeBy) {
+  const key = `${tileIndex}:${extrudeBy}`;
+  let mesh = extrudeMeshCache.get(key);
+  if (!mesh) {
+    mesh = buildExtrude(tile(tileIndex, config.tileSize), vec2(1), extrudeBy);
+    extrudeMeshCache.set(key, mesh);
+  }
+  return mesh;
+}
+
 export default class Baddie extends EngineObject3D {
   constructor(pos, options = {}) {
     const {
@@ -26,7 +38,7 @@ export default class Baddie extends EngineObject3D {
     if (customMesh) {
       frames = [customMesh];
     } else {
-      frames = animFrames.map(i => buildExtrude(tile(i, config.tileSize), vec2(1), extrudeBy));
+      frames = animFrames.map(i => getExtrudeMesh(i, extrudeBy));
     }
 
     pos = pos || vec3(rand(-8, 8), rand(3, 5), -100);

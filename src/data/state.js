@@ -4,7 +4,6 @@ import { getItem } from "../helpers/store";
 
 const createState = () => ({
   mute: false,
-  plays: 0,
   score: 0,
   coins: 0,
   lives: 2,
