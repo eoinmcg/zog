@@ -60,6 +60,18 @@ export default class Play extends Scene {
     this.lastStickY = 0;
     this.cleanedUp = false;
 
+    state.level = levels[state.currentLevel - 1];
+    if (!state.level) {
+      console.warn('LEVEL DOESNT EXIST. REVERTING to 0')
+      state.level = levels[0]
+    }
+
+    // Ensure the player has a RayGun for the boss fight
+    if (state.level.boss && !state.equipment.raygun.owned) {
+      state.equipment.raygun.owned = true;
+      state.equipment.raygun.current = Math.max(1, state.equipment.raygun.current);
+    }
+
     state.player = new Player(
       vec3(0, 0.5, 0), 3
     );
@@ -68,12 +80,7 @@ export default class Play extends Scene {
     render3D.camera.pos = vec3(0, 5, 12);
     this.cameraPos = render3D.camera.pos.copy()
 
-    state.level = levels[state.currentLevel - 1];
-    if (!state.level) {
-      console.warn('LEVEL DOESNT EXIST. REVERTING to 0')
-      state.level = levels[0]
-    }
-
+    state.level.bossObj = null;
     state.level.setUp();
     this.initWeather(state.level.weather);
 
@@ -443,13 +450,26 @@ export default class Play extends Scene {
   }
 
   renderProgress() {
-    const progress = clamp(state.level.completed / state.level.distance, 0, 1);
-    if (!progress || state.level.boss) return
-
     const barWidth = 24;
     const barHeight = .5;
-    const width = barWidth * progress;
     const barY = -12;
+
+    if (state.level.boss) {
+      const boss = state.level.bossObj;
+      if (!boss || boss.dead) return;
+
+      const hp = clamp(boss.energy / boss.maxEnergy, 0, 1);
+      const width = barWidth * hp;
+
+      drawRect(vec2(0, barY), vec2(barWidth, barHeight), BLACK);
+      drawRect(vec2(-barWidth / 2 + width / 2, barY), vec2(width, barHeight), RED);
+      return;
+    }
+
+    const progress = clamp(state.level.completed / state.level.distance, 0, 1);
+    if (!progress) return;
+
+    const width = barWidth * progress;
 
     // Black background (full width)
     drawRect(

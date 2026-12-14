@@ -39,11 +39,12 @@ export default class Boss extends EngineObject3D {
     this.animTick = 0;
     this.currentFrame = -1;
     this.upright = true;
-    this.maxEnergy = 10;
+    this.maxEnergy = 30;
     this.energy = this.maxEnergy;
     this.hitTimer = 0;
-    this.hitCooldown = 15;
+    this.hitCooldown = 8;
     this.dead = false;
+    state.level.bossObj = this;
     this.normalColor = this.color;
     this.emissive = 1;
     this.addChild(new Light3D(vec3(), 10, WHITE));
@@ -130,6 +131,7 @@ export default class Boss extends EngineObject3D {
 
     const frame = frames[Math.floor(this.animTick / interval) % frames.length];
     if (frame !== this.currentFrame) {
+      this.currentFrame = frame;
       this.mesh = this.frames[frame]
     }
   }
@@ -167,7 +169,8 @@ export default class Boss extends EngineObject3D {
     this.phase = 'telegraph';
     this.phaseTimer = this.attack === 'rush' ? 75 : 55;
     this.velocity3D = vec3();
-    this.rushX = clamp(this.pos3D.x, -4, 4);
+    const targetX = state.player ? state.player.pos3D.x : this.pos3D.x;
+    this.rushX = clamp(targetX, -6, 6);
   }
 
   telegraph() {
@@ -179,11 +182,11 @@ export default class Boss extends EngineObject3D {
 
     // Faster blinking as launch approaches.
     const interval = this.phaseTimer < 20 ? 4 : 10;
-    // this.color = Math.floor(this.phaseTimer / interval) % 2 ? warningColor : WHITE;
+    this.color = Math.floor(this.phaseTimer / interval) % 2 ? warningColor : WHITE;
 
     if (this.attack === 'rush') {
-      // Pull back before charging and line up on the center lane.
-      this.pos3D.x += (0 - this.pos3D.x) * .08;
+      // Pull back before charging and line up on the rush lane.
+      this.pos3D.x += (this.rushX - this.pos3D.x) * .08;
       this.pos3D.z = Math.max(HOME_Z - 6, this.pos3D.z - .12);
       this.pos3D.y += (this.homeY - this.pos3D.y) * .04;
     }
@@ -261,17 +264,19 @@ export default class Boss extends EngineObject3D {
     if (o.name === 'laser') {
       o.destroy(false);
       this.takeDamage();
-      config.sfx.play('bossHit')
     } else if (o.name === 'player' && this.phase === 'attack' && this.attack === 'rush') {
       o.loseLive(this);
     }
   }
 
   takeDamage(amount = 1) {
-    if (this.dead || this.hitTimer > 0) return;
+    if (this.dead) return;
     this.energy = Math.max(0, this.energy - amount);
-    this.hitTimer = this.hitCooldown;
-    spark(this.pos3D.copy());
+    if (this.hitTimer <= 0) {
+      spark(this.pos3D.copy());
+      config.sfx.play('bossHit');
+      this.hitTimer = this.hitCooldown;
+    }
     if (this.energy <= 0) this.die();
   }
 
