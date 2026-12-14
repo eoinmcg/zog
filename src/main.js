@@ -18,6 +18,7 @@ import SceneManager from "./core/sceneManager";
 import keys from './data/keys.js';
 import medals from './data/medals'
 import DualMedal from './helpers/dualMedal'
+import Portal from './sprites/portal'
 
 let waitingForFocus = !document.hasFocus();
 
@@ -45,6 +46,8 @@ async function gameInit() {
   render3D.shadows = !config.lowQuality;
   render3D.shadowMapSize = config.lowQuality ? 512 : 2048;
   render3D.bloom = false;
+
+  Portal.preloadMeshes();
 
   config.sceneManager = new SceneManager()
   config.sceneManager.changeScene(config.startScene);

@@ -458,7 +458,7 @@ class JetPack extends PlayerPart {
   update() {
     super.update();
 
-    if (this.flyingOff) return;
+    if (this.flyingOff || this.parent?.hidden) return;
 
     const p = this.parent;
     const frameOffset = (p && p.frame === 1) ? 0 : .1;

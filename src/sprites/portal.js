@@ -11,9 +11,20 @@ import { portalParticles } from '../helpers/particles';
 const RING_COUNT = 8;
 const MAX_SIZE = 50;
 const SPEED = .2;
-const PARTICLE_INTERVAL = 3;
+
+let ringMesh;
+let exitSignMesh;
 
 export default class Portal extends EngineObject3D {
+  static preloadMeshes() {
+    ringMesh ||= buildExtrude(
+      tile(0, config.tileSize),
+      vec2(1),
+      .05
+    );
+    exitSignMesh ||= buildText3D('EXIT', 3, 1);
+  }
+
   constructor() {
     super(vec3(0, -50, -200));
 
@@ -27,24 +38,23 @@ export default class Portal extends EngineObject3D {
     this.velocity3D.z = state.speed;
     this.setCollision(true, true);
 
-    const mesh = buildExtrude(
-      tile(0, config.tileSize),
-      vec2(1),
-      .05
-    );
+    Portal.preloadMeshes();
 
     const colA = config.palette.yellow.col,
       colB = config.palette.plum.col;
+    const ringCount = config.lowQuality ? 5 : RING_COUNT;
 
-    for (let i = 0; i < RING_COUNT; i++) {
+    for (let i = 0; i < ringCount; i++) {
       const ring = new EngineObject3D(
         vec3(0, 0, i * .02),
-        mesh
+        ringMesh
       );
 
       ring.color = i % 2 ? colA : colB;
       // ring.emissive = 1;
       ring.pixelated = true;
+      ring.castShadow = false;
+      ring.receiveShadow = false;
 
       this.addChild(ring);
       this.rings.push(ring);
@@ -53,11 +63,12 @@ export default class Portal extends EngineObject3D {
     this.exitSign = this.addChild(
       new EngineObject3D(
         vec3(0, 30, 1),
-        buildText3D('EXIT', 3, 1))
+        exitSignMesh)
     );
 
     this.exitSign.emissive = 1;
     this.exitSign.pixelated = true;
+    this.exitSign.castShadow = false;
     this.exitSign.color = WHITE;
   }
 
@@ -66,16 +77,18 @@ export default class Portal extends EngineObject3D {
 
     if (this.pos3D.y < 0) this.pos3D.y += .3;
 
-    if (++this.particleFrame % PARTICLE_INTERVAL === 0) {
+    const particleInterval = config.lowQuality ? 14 : 8;
+    if (++this.particleFrame % particleInterval === 0) {
       this.emitParticles();
     }
 
     this.exitSign.pos3D.y = 30 + Math.sin(time * 4) * .5;
 
     const t = time * SPEED;
-    const step = 1 / RING_COUNT;
+    const count = this.rings.length;
+    const step = 1 / count;
 
-    for (let i = 0; i < RING_COUNT; i++) {
+    for (let i = 0; i < count; i++) {
       const ring = this.rings[i];
 
       const progress = (t + i * step) % 1;
