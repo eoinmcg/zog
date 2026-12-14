@@ -275,6 +275,7 @@ export default class Player extends EngineObject3D {
 
   hide() {
     this.hidden = true
+    this.setCollision(false, false)
     this.setVisible(false)
   }
 
@@ -301,7 +302,7 @@ export default class Player extends EngineObject3D {
   }
 
   loseLive(o) {
-    if (this.recover > 0) return
+    if (this.recover > 0 || state.level?.exitReached) return
 
     state.lives -= 1
     this.recover = 2

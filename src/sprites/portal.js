@@ -34,7 +34,7 @@ export default class Portal extends EngineObject3D {
     this.castShadow = false;
     this.particleFrame = 0;
 
-    this.size3D = vec3(20, 20, 4);
+    this.size3D = vec3(30, 20, 4);
     this.velocity3D.z = state.speed;
     this.setCollision(true, true);
 
@@ -102,7 +102,7 @@ export default class Portal extends EngineObject3D {
       ring.rotation3D.z += .01;
     }
 
-    if (state.player && !state.level.exitReached && (this.pos3D.z > state.player.pos3D.z + 5)) {
+    if (state.player && !state.level.exitReached && (this.pos3D.z >= state.player.pos3D.z)) {
         this.playerEnters(state.player);
     }
   }
@@ -118,6 +118,7 @@ export default class Portal extends EngineObject3D {
 
   playerEnters(o) {
       o.hide();
+      o.destroy();
       state.speed = 0;
       state.level.exitReached = true;
       state.level.portalExitPos = this.pos3D.copy().add(vec3(0, 0, -5));
