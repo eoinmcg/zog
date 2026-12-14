@@ -119,23 +119,18 @@ export default class Obstacle extends EngineObject3D {
   }
 
   collideWithObject(o) {
-
-    if (o.name === 'enemy') return
-    if (o.name === 'portal') return
-    if (o.name === 'coin') return
+    if (this.destroyed || o.destroyed) return;
 
     if (o.name === 'player') {
       o.loseLive(this);
+      return;
     }
 
     if (o.name === 'laser') {
       o.destroy(false);
-      // return
+      spark(o.pos3D.add(vec3(0, 0, 3)));
+      config.sfx.play('blip');
     }
-
-    // this.destroy()
-    spark(o.pos3D.add(vec3(0, 0, 3)))
-    config.sfx.play('blip')
   }
 }
 

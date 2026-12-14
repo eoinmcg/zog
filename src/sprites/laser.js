@@ -30,6 +30,8 @@ export default class Laser extends EngineObject3D {
   }
 
   destroy(explode = true) {
+    if (this.destroyed) return;
+    this.setCollision(false, false);
     if (explode) {
       boom(this.pos3D.add(vec3(0, 0, 3)))
     }

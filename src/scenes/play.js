@@ -93,6 +93,8 @@ export default class Play extends Scene {
     this.initWeather(state.level.weather);
 
     state.levelCoinsCollected = 0
+    this.displayScore = state.score;
+    this.scorePop = 1;
     resetCombo();
 
     const font = engineImageFont;
@@ -184,6 +186,21 @@ export default class Play extends Scene {
       state.newHiscore = true;
       state.hiScore = state.score
       setItem('HiScore', state.score)
+    }
+
+    if (this.displayScore > state.score) {
+      this.displayScore = state.score;
+    } else if (this.displayScore < state.score) {
+      const diff = state.score - this.displayScore;
+      const step = (state.gameOver || state.level.exitReached)
+        ? Math.max(1, Math.ceil(diff * .2))
+        : diff > 90
+          ? Math.ceil((diff - 90) * .12) + 1
+          : 1;
+      this.displayScore = Math.min(state.score, this.displayScore + step);
+      this.scorePop = lerp(this.scorePop ?? 1, 1.12, .25);
+    } else {
+      this.scorePop = lerp(this.scorePop ?? 1, 1, .18);
     }
 
     if (!state.gameOver && !state.level.exitReached) {
@@ -414,17 +431,18 @@ export default class Play extends Scene {
   render() {
     const font = engineImageFont;
 
-    const score = String(state.score).padStart(6, '0');
+    const score = String(this.displayScore ?? state.score).padStart(6, '0');
     const col = state.newHiscore ? config.palette.yellow.col : WHITE
+    const scoreScale = this.scorePop ?? 1;
     font.drawText(
       score,
       vec2(0, 10.9),
-      1, true, BLACK
+      scoreScale, true, BLACK
     );
     font.drawText(
       score,
       vec2(0, 11),
-      1, true, col
+      scoreScale, true, col
     );
 
     if (state.multiplier > 1 && state.comboTimer > 0 && !state.gameOver) {
