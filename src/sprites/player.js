@@ -202,7 +202,7 @@ export default class Player extends EngineObject3D {
     if (moveX !== 0) {
       const newDir = Math.sign(moveX);
       if (this.facingDir !== newDir) {
-        triggerCut(newDir, false);
+        triggerCut(newDir, true);
       }
     }
 

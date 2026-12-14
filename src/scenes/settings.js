@@ -131,7 +131,12 @@ export default class Settings extends Scene {
     if (option === 2) {
       try {
         localStorage.clear();
-        config.hiScore = 500;
+        state.hiScore = 2000;
+        if (config.medalByKey) {
+          for (const medal of Object.values(config.medalByKey)) {
+            medal.unlocked = false;
+          }
+        }
         config.sfx.play("spotted");
       } catch (e) {
         console.warn("FAILED TO CLEAR SCORES");

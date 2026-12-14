@@ -8,6 +8,7 @@ import {
 import Scene from "./scene";
 import config from "../data/config";
 import state from "../data/state";
+import levels from "../data/levels";
 import { boom, buy } from "../helpers/particles";
 
 const OPTIONS = {
@@ -18,7 +19,7 @@ const OPTIONS = {
     props: { tile: 24, size: 1, extrude: .2 },
     pos: vec3(-4.5, .55, 0),
     textPos: vec2(-12, 3.4),
-    quip: 'extra boost!\nbarely explodes!',
+    quip: 'runs on swamp gas.\nmostly legal.',
   },
   raygun: {
     name: 'RayGun',
@@ -27,26 +28,31 @@ const OPTIONS = {
     props: { tile: 8, size: 1.4, extrude: .2 },
     pos: vec3(0, .55, 0),
     textPos: vec2(0, 3.4),
-    quip: 'fell off a saucer.\nworks great!',
+    quip: 'fell off a saucer.\ndont ask whose.',
   },
   surprise: {
     name: 'Surprise!',
     props: { tile: 27, size: 1, extrude: .8 },
     pos: vec3(4.5, .55, 0),
     textPos: vec2(12, 3.4),
-    quip: 'mystery box!\nno refunds!',
+    quip: 'could be treasure.\ncould be lint.',
   },
 };
 
 const BUY_QUIPS = [
-  "pleasure doin'\nbusiness!",
-  "she's a beaut!",
-  'no take-backs!',
+  'sold! no receipt!',
+  'nice doing crime\nwith ya!',
+  'tell nobody\nyou saw me.',
 ];
 
 const BROKE_QUIPS = [
-  'no credit,\nearthling!',
-  'bring more\nbling!',
+  'i dont take\nswamp IOUs.',
+  'coins first,\ngator.',
+];
+
+const MID_GREETINGS = [
+  'you again?\nstill in one piece!',
+  'back so soon,\nswamp-thing?',
 ];
 
 let pedestalBaseMesh;
@@ -97,7 +103,13 @@ export default class Shop extends Scene {
     this.spotlight = new Light3D(vec3(-4.5, 2.6, 2.5), 14, config.palette.yellow.col, 2.2);
 
     this.initItems();
-    this.zoggy = new Zoggy();
+    const nextLevel = levels[state.currentLevel - 1];
+    const greeting = nextLevel?.boss
+      ? 'passport control\nahead. gear up!'
+      : state.currentLevel <= 2
+        ? 'psst... gator!\nneed contraband?'
+        : MID_GREETINGS[Math.floor(rand(0, MID_GREETINGS.length))];
+    this.zoggy = new Zoggy(greeting);
     this.zogPreview = new ZogPreview();
 
     this.active = 0;
@@ -310,7 +322,7 @@ export default class Shop extends Scene {
       if (!this.exitSelected) {
         this.exitSelected = true;
         config.sfx.play('walk');
-        this.zoggy.say('watch out for\nthe fuzz!');
+        this.zoggy.say('act natural.\nkeep zig-zagging.');
       }
     } else if (this.uiInput === 'up') {
       if (this.exitSelected) {
@@ -337,7 +349,7 @@ export default class Shop extends Scene {
     if (o.stats && o.stats.current >= o.stats.max) {
       config.sfx.play('blip');
       o.shakeTimer = .25;
-      this.zoggy.say("that's all\nshe's got!");
+      this.zoggy.say("any more power\nand you'll explode.");
       return;
     }
 
@@ -381,23 +393,23 @@ export default class Shop extends Scene {
       config.medalByKey.look_cool.unlock();
       o.name = 'Sunglasses';
       tileIndex = state.equipment.glasses.tile;
-      this.zoggy.say('fresh shades,\nearthling!', true);
+      this.zoggy.say('instant cool.\nvery illegal.', true);
     } else if (uncollectedHats.length) {
       tileIndex = uncollectedHats[Math.floor(rand(0, uncollectedHats.length))];
       state.equipment.hat.tile = tileIndex;
       state.equipment.hat.collected.push(tileIndex);
       o.name = 'New Hat';
-      this.zoggy.say('stylish lid!', true);
+      this.zoggy.say('stolen from\nking zog.', true);
     } else if (state.lives < config.maxLives) {
       state.lives += 1;
       o.name = '+1 Life';
       tileIndex = 26; // heart tile
-      this.zoggy.say("extra life!\ndon't waste it!", true);
+      this.zoggy.say('spare heart.\ndont ask where.', true);
     } else {
       state.score += 250;
       o.name = '+250 Pts';
       tileIndex = 20; // coin/score tile
-      this.zoggy.say('full on lives!\nhave some points!', true);
+      this.zoggy.say('too healthy!\ntake points.', true);
     }
 
     o.mesh = buildExtrude(tile(tileIndex, config.tileSize), vec2(1), .2);
