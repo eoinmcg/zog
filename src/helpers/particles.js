@@ -107,6 +107,7 @@ export function jetpackFlame(pos) {
 
   flame.rotation3D.x = PI;
   flame.trailTime = config.lowQuality ? 0 : .04;
+  flame.emissive = 1;
 
   return flame;
 }

@@ -237,6 +237,7 @@ export default class Weather {
     // A preset can pass its own `rotation` instead (e.g. sideways for blowing sand).
     this.rain.rotation3D = rain.rotation ?? vec3(PI - (rain.tilt || 0), 0, 0);
     this.rain.trailTime = rain.streak || 0;              // draw as short streaks (0 = plain dots)
+    this.rain.emissive = 1;
   }
 
   // ---- screen-space particles: rain, sand or spores on the 2D overlay -------
@@ -736,6 +737,8 @@ export default class Weather {
     const tint = ([r, g, b, a]) => rgb(r + brighten, g + brighten, b + brighten, a);
 
     render3D.blend = true;
+    const prevEmissive = render3D.emissive;
+    render3D.emissive = 1;
 
     // fixed sprites: planet, moons, galaxy ...
     // optional `spin` = rotation speed in radians per second (positive = counter clockwise)
@@ -777,6 +780,7 @@ export default class Weather {
     this.drawMeteors();
     this.drawShips();
 
+    render3D.emissive = prevEmissive;
     render3D.blend = false;
   }
 
