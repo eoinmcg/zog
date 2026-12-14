@@ -30,30 +30,36 @@ const random = (min, max) => min + Math.random() * (max - min);
 // a 2D canvas context. Presets can use these or bring their own.
 // ----------------------------------------------------------------------------
 
-export function makeTexture(painter, width, height) {
+export function makeTexture(painter, width, height, pixelated = false) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   painter(canvas.getContext('2d'), width, height);
-  return new TextureInfo(canvas);
+  return new TextureInfo(canvas, true, false, pixelated);
 }
 
 export const painters =
 {
   // Soft cloud blobs. `colorPrefix` is like 'rgba(110,255,190,'.
-  // Each blob is drawn 3 times (x - w, x, x + w) so the image wraps
-  // seamlessly when it scrolls.
+  // Each blob is drawn at x - w, x, x + w (when intersecting the canvas) so the image wraps
+  // seamlessly when it scrolls. Integer coords/radii and explicit alpha stops avoid iOS Safari
+  // CoreGraphics radial-gradient speckling/dot artifacts.
   clouds: (colorPrefix, blobCount) => (g, w, h) => {
     for (let i = 0; i < blobCount; i++) {
-      const x = random(0, w);
-      const y = random(h * .3, h * .75);
-      const radius = random(30, 90);
+      const x = Math.round(random(0, w));
+      const y = Math.round(random(h * .3, h * .75));
+      const radius = Math.round(random(30, 90));
       for (const wrap of [-w, 0, w]) {
-        const blob = g.createRadialGradient(x + wrap, y, 0, x + wrap, y, radius);
-        blob.addColorStop(0, colorPrefix + '.85)');
+        const cx = x + wrap;
+        if (cx + radius <= 0 || cx - radius >= w) continue;
+        const blob = g.createRadialGradient(cx, y, 0, cx, y, radius);
+        blob.addColorStop(0, colorPrefix + '0.85)');
+        blob.addColorStop(.5, colorPrefix + '0.4)');
         blob.addColorStop(1, colorPrefix + '0)');
         g.fillStyle = blob;
-        g.fillRect(x + wrap - radius, y - radius, radius * 2, radius * 2);
+        g.beginPath();
+        g.arc(cx, y, radius, 0, Math.PI * 2);
+        g.fill();
       }
     }
   },
@@ -209,7 +215,7 @@ export default class Weather {
     const build = (item) => ({
       ...item, texture: item.tile
         ? (typeof item.tile === 'function' ? item.tile() : item.tile)
-        : makeTexture(item.paint, item.texWidth, item.texHeight)
+        : makeTexture(item.paint, item.texWidth, item.texHeight, item.pixelated ?? false)
     });
     this.layers = (preset.layers || []).map(build);     // wide, repeating, may drift
     this.sprites = (preset.sprites || []).map(build);   // single billboards (planet, moons)
@@ -218,7 +224,7 @@ export default class Weather {
   // ---- rain: one particle emitter above the road ---------------------------
   setupRain(rain) {
     if (!rain) return;
-    const rate = gameConfig.lowQuality ? Math.max(1, rain.rate * .45) : rain.rate;
+    const rate = gameConfig.lowQuality ? Math.max(1, rain.rate * .3) : rain.rate;
     this.rain = new ParticleEmitter3D(
       rain.position,                  // center of the spawn area
       rain.area,                      // size of the spawn area (vec3)
@@ -237,7 +243,7 @@ export default class Weather {
     // The emitter shoots along its own "up". Default: flipped to shoot down, slanted by `tilt`.
     // A preset can pass its own `rotation` instead (e.g. sideways for blowing sand).
     this.rain.rotation3D = rain.rotation ?? vec3(PI - (rain.tilt || 0), 0, 0);
-    this.rain.trailTime = gameConfig.lowQuality ? 0 : (rain.streak || 0); // draw as short streaks (0 = plain dots)
+    this.rain.trailTime = rain.streak || 0; // draw as short streaks (0 = plain dots)
     this.rain.emissive = 1;
   }
 
