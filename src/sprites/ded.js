@@ -13,7 +13,8 @@ export default class Ded extends EngineObject3D {
 
     this.name = 'ded';
 
-    this.groundY = .6;
+    this.groundY = .5;
+    this.flatY = .12;
     this.fallSpeed = 0;
     this.landed = this.pos3D.y <= this.groundY;
 
@@ -40,8 +41,11 @@ export default class Ded extends EngineObject3D {
 
     } else {
 
-      // Smoothly rotate after landing
+      // Smoothly tip flat onto the ground and lower Y to match the flat mesh half-thickness (.1)
       this.rotation3D.x = lerp(this.rotation3D.x, PI * .5, .3);
+      const rx = this.rotation3D.x;
+      const halfY = Math.abs(Math.cos(rx)) * .5 + Math.abs(Math.sin(rx)) * .1;
+      this.pos3D.y = Math.max(this.flatY, halfY + .02);
 
     }
   }

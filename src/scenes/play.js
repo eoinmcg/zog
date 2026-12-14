@@ -9,7 +9,7 @@ import {
   isTouchDevice,
   Color, BLACK, WHITE, YELLOW, RED,
   drawRect, drawText, drawTile, tile,
-  sin, time, timeDelta,
+  sin, time, timeDelta, PI,
   gamepadConnected,
 } from 'littlejsengine';
 
@@ -81,7 +81,11 @@ export default class Play extends Scene {
     render3D.bloom = false;
     resetWorldCurve();
     render3D.camera.pos = vec3(0, 5, 12);
-    this.cameraPos = render3D.camera.pos.copy()
+    render3D.camera.fov = PI / 3;
+    render3D.camera.rotation.z = 0;
+    this.cameraPos = render3D.camera.pos.copy();
+    this.cameraRoll = 0;
+    this.cameraFov = PI / 3;
 
     state.level.bossObj = null;
     state.level.setUp();
@@ -212,6 +216,8 @@ export default class Play extends Scene {
 
     let targetPos;
     let targetLookAt;
+    let targetRoll = 0;
+    let targetFov = PI / 3;
 
     // Find the dead player body
     const ded = engineObjects.find(o => o.name === 'ded');
@@ -228,12 +234,27 @@ export default class Play extends Scene {
       targetLookAt = pos.copy();
     }
     else if (state.player) {
-      // Normal player tracking
-      const runnerX = state.player.pos3D.x;
-      const runnerY = state.player.pos3D.y;
+      // Dynamic runner tracking with look-ahead, turn banking, landing dip & speed FOV
+      const p = state.player;
+      const runnerX = p.pos3D.x;
+      const runnerY = p.pos3D.y;
+      const facing = p.facingDir || 0;
+      const landDip = p.landDip || 0;
 
-      targetPos = vec3(runnerX * .45, 3.7 + runnerY * .25, 7);
-      targetLookAt = vec3(runnerX * .5, 1.7, -12);
+      targetPos = vec3(
+        runnerX * .45,
+        3.7 + runnerY * .25 - landDip * .22,
+        7
+      );
+      targetLookAt = vec3(
+        runnerX * .5 + facing * .25,
+        1.7 - landDip * .08,
+        -12
+      );
+      targetRoll = -facing * .006;
+      const airFov = Math.max(0, runnerY - .5) * .008;
+      const comboFov = Math.max(0, (state.multiplier || 1) - 1) * .01;
+      targetFov = clamp(PI / 3 + airFov + comboFov, PI / 3, PI / 3 + .06);
     }
     else {
       return;
@@ -259,6 +280,10 @@ export default class Play extends Scene {
     );
 
     camera.lookAt(this.cameraLookTarget);
+    this.cameraRoll = lerp(this.cameraRoll ?? 0, targetRoll, .04);
+    camera.rotation.z = this.cameraRoll;
+    this.cameraFov = lerp(this.cameraFov ?? (PI / 3), targetFov, .04);
+    camera.fov = this.cameraFov;
   }
 
   spawn() {
@@ -331,16 +356,22 @@ export default class Play extends Scene {
 
   exit() {
     clearWorldCurve();
+    render3D.camera.fov = PI / 3;
+    render3D.camera.rotation.z = 0;
     super.exit();
   }
 
   restartGame() {
     clearWorldCurve();
     this.cleanup();
-    const level = state.currentLevel
+    const level = state.currentLevel;
+    const prevContinueScore = state.continueScore || 0;
+    const nextContinueScore = prevContinueScore + (prevContinueScore % 10 === 9 ? 2 : 1);
     resetState();
-    state.currentLevel = level
+    state.currentLevel = level;
     state.continued = true;
+    state.continueScore = nextContinueScore;
+    state.score = nextContinueScore;
     config.sceneManager.changeScene('Play');
   }
 

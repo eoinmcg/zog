@@ -19,6 +19,7 @@ const createState = () => ({
   player: null,
   gameOver: false,
   continued: false,
+  continueScore: 0,
   levelExitReached: false,
   hitStop: false,
   newHiscore: false,

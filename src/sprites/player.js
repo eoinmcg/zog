@@ -54,6 +54,11 @@ export default class Player extends EngineObject3D {
 
     this.lastV = this.velocity3D
     this.wasGrounded = true
+    this.cutBoost = 0
+    this.jumpBuffer = 0
+    this.fastFalling = false
+    this.stridePhase = 0
+    this.landDip = 0
 
     this.equip()
   }
@@ -126,9 +131,15 @@ export default class Player extends EngineObject3D {
 
     const moveX = keyboardX || dpadX || analogX;
 
-    const wantsTurn =
+    const downPressed =
       keyWasPressed('ArrowDown') ||
-      keyWasPressed('KeyS') ||
+      keyWasPressed('KeyS');
+
+    const wantsFastFall =
+      !isGrounded && (swipeDir === 'down' || downPressed);
+
+    const wantsTurn =
+      (isGrounded && downPressed) ||
       keyWasPressed('KeyX') ||
       (isUsingGamepad && (
         mouseWasPressed(0) ||
@@ -154,48 +165,52 @@ export default class Player extends EngineObject3D {
         gamepadWasPressed(6)
       ));
 
-    if (wantsTurn) {
-      if (this.facingDir === 0) this.facingDir = -1
-      this.facingDir *= -1
+    // Helper for snappy direction cuts (impulse, squash pop, dust)
+    const triggerCut = (newDir, playSfx = false) => {
+      this.facingDir = newDir;
+      this.cutBoost = 1;
+      this.scale3D = vec3(1.16, .88, 1);
       actionTriggered = true;
-      config.sfx?.play('jump');
+      if (playSfx) config.sfx?.play('jump');
       if (isGrounded) dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
+    };
+
+    if (wantsTurn) {
+      const nextDir = this.facingDir === 0 ? 1 : -this.facingDir;
+      triggerCut(nextDir, true);
     }
 
     // Mobile swipe left/right sets direction directly (Subway Surfers style)
     if (swipeDir === 'left' || swipeDir === 'right') {
       const newDir = swipeDir === 'left' ? -1 : 1;
       if (this.facingDir !== newDir) {
-        this.facingDir = newDir;
-        config.sfx?.play('jump');
-        if (isGrounded) {
-          dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
-        }
+        triggerCut(newDir, true);
+      } else {
+        actionTriggered = true;
       }
-      actionTriggered = true;
     }
 
     // Directional input overrides the current facing direction
     if (moveX !== 0) {
       const newDir = Math.sign(moveX);
-
       if (this.facingDir !== newDir) {
-        this.facingDir = newDir;
-        actionTriggered = true;
-
-        if (isGrounded) {
-          dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
-        }
+        triggerCut(newDir, false);
       }
     }
 
-    // if (isGrounded && this.velocity3D.x && rand() > .7) {
-    //   dust(vec3(this.pos3D.x, this.pos3D.y - 0.5, this.pos3D.z));
-    // }
+    // Jump buffer (~130ms) so early jump inputs fire on landing
+    if (wantsJump) {
+      this.jumpBuffer = .13;
+    } else if (this.jumpBuffer > 0) {
+      this.jumpBuffer = Math.max(0, this.jumpBuffer - timeDelta);
+    }
 
-    if (wantsJump && this.jetpack && this.jumpsLeft > 0) {
-      v.y = this.jumpForce || 0.18; // Apply jump force
+    if (this.jumpBuffer > 0 && this.jetpack && this.jumpsLeft > 0) {
+      v.y = this.jumpForce || 0.18;
       this.jumpsLeft--;
+      this.jumpBuffer = 0;
+      this.fastFalling = false;
+      this.scale3D = vec3(.8, 1.28, .9);
 
       if (this.jetpack) {
         this.jetpack.spark = .3
@@ -203,42 +218,92 @@ export default class Player extends EngineObject3D {
       actionTriggered = true;
     }
 
-    // Fast-fall on swipe down while airborne
-    if (swipeDir === 'down' && !isGrounded) {
-      v.y = -this.maxFall;
+    // Ground-pound fast-fall while airborne (swipe down or Down/S)
+    if (wantsFastFall && !this.fastFalling) {
+      this.fastFalling = true;
+      v.y = -this.maxFall * 1.45;
+      this.scale3D = vec3(.82, 1.26, .9);
     }
 
+    // Decay turn burst & landing camera dip
+    this.cutBoost = Math.max(0, this.cutBoost - timeDelta * 8);
+    this.landDip = Math.max(0, this.landDip - timeDelta * 4.5);
+
     // Gravity & Velocity Clamping
-    v.y -= this.gravity;
-    v.y = clamp(v.y, -this.maxFall, this.maxRise);
+    v.y -= this.gravity * (this.fastFalling ? 1.5 : 1);
+    const minFall = this.fastFalling ? -this.maxFall * 1.5 : -this.maxFall;
+    v.y = clamp(v.y, minFall, this.maxRise);
 
     // Y-Axis Ground Clamp
     this.pos3D.y = clamp(this.pos3D.y, this.floorY, 10);
 
+    // Snappy cut burst + responsive mid-air steering
+    const airFactor = isGrounded ? 1 : .55;
+    const boost = 1 + this.cutBoost * .42;
+    v.x = this.facingDir * this.moveSpeed * airFactor * boost;
 
-    v.x = this.facingDir * this.moveSpeed * (isGrounded ? 1 : .2);
-
-    // X-Axis Screen Wrap
+    // X-Axis Track Wall Bounce
     const MAX_X = 12;
     if (this.pos3D.x >= MAX_X && this.facingDir > 0) {
-      this.facingDir = -1;
+      triggerCut(-1, false);
     } else if (this.pos3D.x <= -MAX_X && this.facingDir < 0) {
-      this.facingDir = 1;
+      triggerCut(1, false);
     }
 
-    // Visuals & Sprite Mesh
-    const frame = (isGrounded) ? (time * 16 | 0) % this.frames.length : 0;
-    this.frame = frame
+    // Speed-synced run cycle & subtle stride hop
+    const runRate = 11 + (state.speed || .65) * 14;
+    if (isGrounded) {
+      this.stridePhase += timeDelta * runRate;
+    }
+    const frame = isGrounded ? (Math.floor(this.stridePhase) % this.frames.length) : 0;
+    this.frame = frame;
     this.mesh = this.frames[frame];
 
-    this.rotation3D.z = .1
-    this.rotation3D.y -= .4 * this.facingDir
-    this.rotation3D.y = clamp(this.rotation3D.y, 0, PI)
+    // Comedic snout-up tilt when sprinting/cutting, extra tilt on jetpack rise, nose-dive on fast-fall
+    let targetBank = 0;
+    if (this.fastFalling) {
+      targetBank = -.22;
+    } else if (!isGrounded && v.y > .04) {
+      targetBank = .22;
+    } else if (this.facingDir !== 0) {
+      targetBank = .14 + this.cutBoost * .14;
+    }
+    this.rotation3D.z = lerp(this.rotation3D.z, targetBank, .22);
+    this.rotation3D.y -= .42 * this.facingDir;
+    this.rotation3D.y = clamp(this.rotation3D.y, 0, PI);
 
-    if (this.velocity3D.x !== 0 && (isGrounded && !this.wasGrounded)) {
-      dust(this.pos3D);
-      config.sfx.play('bounce')
-      state.shake = .3
+    // Landing squash, dust & camera thump
+    if (isGrounded && !this.wasGrounded) {
+      if (this.fastFalling) {
+        this.scale3D = vec3(1.42, .62, 1.2);
+        dust(this.pos3D.add(vec3(-.5, -.4, 0)));
+        dust(this.pos3D.add(vec3(.5, -.4, 0)));
+        config.sfx.play('bounce');
+        state.shake = .45;
+        this.landDip = .45;
+      } else {
+        this.scale3D = vec3(1.24, .76, 1.08);
+        dust(this.pos3D);
+        config.sfx.play('bounce');
+        state.shake = .25;
+        this.landDip = .22;
+      }
+      this.fastFalling = false;
+    }
+
+    // Spring squash-and-stretch smoothly back to normal (with tiny rhythmic stride bounce)
+    const strideBounce = isGrounded && this.facingDir !== 0
+      ? Math.abs(Math.sin(this.stridePhase * PI * .5)) * .05
+      : 0;
+    this.scale3D = vec3(
+      lerp(this.scale3D.x, 1 - strideBounce * .5, .18),
+      lerp(this.scale3D.y, 1 + strideBounce, .18),
+      lerp(this.scale3D.z, 1, .18)
+    );
+
+    // Heel dust puffs when sprinting hard on high combos
+    if (isGrounded && this.facingDir !== 0 && !config.lowQuality && (state.multiplier >= 3 || this.cutBoost > .5) && rand() > .88) {
+      dust(vec3(this.pos3D.x, this.pos3D.y - .45, this.pos3D.z + .2));
     }
 
     // Shooting Logic (Fires on Jump OR Direction Change)
