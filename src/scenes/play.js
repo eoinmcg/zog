@@ -93,6 +93,7 @@ export default class Play extends Scene {
     this.initWeather(state.level.weather);
 
     state.levelCoinsCollected = 0
+    state.waves.clear();
     this.displayScore = state.score;
     this.scorePop = 1;
     resetCombo();

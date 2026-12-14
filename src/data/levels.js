@@ -164,7 +164,7 @@ export default [
       { start: 5, end: 90, types: ['seeker'], freq: [2, 4] },
       { start: 5, end: 90, types: ['obstacle.flat'], freq: [2, 4] },
       { start: 10, end: 90, types: ['coins'], freq: [5, 8] },
-      { start: 0, end: 90, types: ['wave.left', 'wave.right', 'wave.center'], freq: [5, 9] },
+      { start: 5, end: 88, types: ['wave.swoopLeft', 'wave.swoopRight', 'wave.figureS', 'wave.figureSMirror', 'wave.diveLoop'], freq: [4.5, 7] },
       { start: 90, end: 100, types: ['crate'], freq: [1, 2] },
     ],
     obstacles: {

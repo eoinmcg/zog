@@ -41,5 +41,10 @@ export default {
   'wave.left': () => spawnWave('left'),
   'wave.right': () => spawnWave('right'),
   'wave.center': () => spawnWave('center'),
+  'wave.swoopLeft': () => spawnWave('swoopLeft'),
+  'wave.swoopRight': () => spawnWave('swoopRight'),
+  'wave.figureS': () => spawnWave('figureS'),
+  'wave.figureSMirror': () => spawnWave('figureSMirror'),
+  'wave.diveLoop': () => spawnWave('diveLoop'),
 
 };

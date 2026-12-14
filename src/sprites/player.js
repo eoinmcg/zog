@@ -1,5 +1,5 @@
 import {
-  EngineObject3D, buildExtrude, render3D, engineObjects,
+  EngineObject3D, buildExtrude, render3D, engineObjects, engineImageFont,
   tile, vec2, vec3, Trail3D,
   PI, tweak, timeDelta, time,
   clamp, lerp, rand, setPaused,
@@ -12,8 +12,9 @@ import config from '../data/config';
 import state from '../data/state';
 import keys from '../data/keys';
 import { dust, spark, jetpackFlame } from '../helpers/particles';
-import { resetCombo } from '../helpers/combo';
+import { addCombo, addScore, resetCombo } from '../helpers/combo';
 import { playMusic, stopMusic } from '../helpers/music';
+import Alert from './alert';
 import Laser from './laser'
 import Ded from './ded'
 
@@ -58,6 +59,7 @@ export default class Player extends EngineObject3D {
     this.jumpBuffer = 0
     this.fastFalling = false
     this.stompGrace = 0
+    this.grazeCooldown = 0
     this.stridePhase = 0
     this.landDip = 0
 
@@ -227,9 +229,10 @@ export default class Player extends EngineObject3D {
       config.sfx?.play('fastFall');
     }
 
-    // Decay turn burst, stomp grace & landing camera dip
+    // Decay turn burst, stomp grace, graze cooldown & landing camera dip
     this.cutBoost = Math.max(0, this.cutBoost - timeDelta * 8);
     this.stompGrace = Math.max(0, this.stompGrace - timeDelta);
+    this.grazeCooldown = Math.max(0, this.grazeCooldown - timeDelta);
     this.landDip = Math.max(0, this.landDip - timeDelta * 4.5);
 
     // Gravity & Velocity Clamping
@@ -321,8 +324,67 @@ export default class Player extends EngineObject3D {
       this.shoot();
     }
 
+    this.checkCloseCall();
+
     this.lastV = this.velocity3D
     this.wasGrounded = isGrounded
+  }
+
+  checkCloseCall() {
+    if (this.recover > 0 || state.gameOver || state.level?.exitReached) return;
+
+    const px = this.pos3D.x;
+    const py = this.pos3D.y;
+
+    for (const o of engineObjects) {
+      if (o.destroyed || o.grazed) continue;
+      if (o.name !== 'obstacle' && o.name !== 'enemy') continue;
+      if (o.type === 'crate' || o.type === 'boss') continue;
+
+      // Only evaluate right after the hazard cleanly passes behind Kroki
+      const z = o.pos3D.z;
+      if (z <= .6 || z > 3.2) continue;
+      o.grazed = true;
+
+      if (this.grazeCooldown > 0) continue;
+
+      const dx = Math.abs(o.pos3D.x - px);
+      const dy = Math.abs(o.pos3D.y - py);
+      let isClose = false;
+
+      if (o.name === 'obstacle') {
+        const isHorizontalBar = Math.abs(o.rotation3D.z) < .2;
+        if (isHorizontalBar) {
+          const halfW = (o.scale3D?.x || 6) * .5 + .6;
+          isClose = dx <= halfW && py <= 2.7;
+        } else {
+          isClose = dx <= 3.0;
+        }
+      } else if (o.type === 'totem') {
+        isClose = dx <= 2.7 && py < 4.5;
+      } else {
+        isClose = dx <= 2.8 && dy <= 2.2;
+      }
+
+      if (isClose) {
+        this.grazeCooldown = .65;
+        addCombo(1);
+        const bonus = addScore(50);
+        config.sfx?.play('graze');
+        new Alert({
+          text: `CLOSE CALL! +${bonus}`,
+          pos: vec2(0, 5.2),
+          fontSize: .52,
+          imageFont: engineImageFont,
+          col: 'pink',
+          outline: 'black',
+          teletype: false,
+          ttl: .8,
+          yVel: .05,
+        });
+        return;
+      }
+    }
   }
 
   onStomp() {
