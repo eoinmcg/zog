@@ -243,7 +243,7 @@ export default class Shop extends Scene {
     drawTextScreen(
       zoggy.visibleText,
       screenPos,
-      32,
+      Math.round(32 * (config.resScale || 1)),
       config.palette.grass.col,
       2,
       config.palette.black.col

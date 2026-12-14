@@ -25,7 +25,9 @@ export default class Heart extends EngineObject3D {
 
     this.name = 'life';
     this.emissive = 1;
-    this.addChild(new Light3D(vec3(), 10, WHITE));
+    if (!config.lowQuality) {
+      this.addChild(new Light3D(vec3(), 10, WHITE));
+    }
 
   }
 

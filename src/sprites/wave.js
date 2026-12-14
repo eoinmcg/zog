@@ -5,6 +5,7 @@ import {
 } from 'littlejsengine';
 
 import Baddie from './baddie';
+import config from '../data/config';
 import state from '../data/state';
 import { wavePatterns } from '../data/wavePatterns';
 
@@ -43,7 +44,9 @@ export default class Wave extends Baddie {
     this.waveCounted = false;
 
     this.emissive = 1
-    this.addChild(new Light3D(vec3(), 10, WHITE));
+    if (!config.lowQuality) {
+      this.addChild(new Light3D(vec3(), 10, WHITE));
+    }
 
   }
 

@@ -6,12 +6,19 @@ import {
 import config from "../data/config";
 import state from "../data/state";
 
+const grassMeshCache = new Map();
+
 export default class Grass extends EngineObject3D {
   static spawnZ = -200;   // horizon
   static laneHalf = 0;    // keep a clear lane in front of the player
 
   constructor(randomZ = false, groundColor, t = 0) {
-    super(vec3(0, -.5, 0), buildExtrude(tile(t, config.tileSize), vec2(1), .1))
+    let mesh = grassMeshCache.get(t);
+    if (!mesh) {
+      mesh = buildExtrude(tile(t, config.tileSize), vec2(1), .1);
+      grassMeshCache.set(t, mesh);
+    }
+    super(vec3(0, -.5, 0), mesh)
     this.rotation3D = vec3(-PI / 2, 0, 0);
     this.velocity3D = vec3(0, 0, state.speed);
     this.groundColor = groundColor

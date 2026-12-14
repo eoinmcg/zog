@@ -28,7 +28,7 @@ export default class Settings extends Scene {
     this.yPos = [1, -1, -3, -5];
     this.pointer = 0;
 
-    render3D.bloom = true; // Crucial for making sun/moon/stars glow
+    render3D.bloom = !config.lowQuality; // Crucial for making sun/moon/stars glow
 
     const navy = config.palette.navy.col;
     const plum = config.palette.plum.col;

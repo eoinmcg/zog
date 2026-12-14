@@ -3,8 +3,8 @@
 import {
   engineInit, vec2,
   setTileDefaultBleed, setFontDefault,
-  setCanvasFixedSize, setCanvasMaxSize,
-  setShowSplashScreen, setDebugWatermark,
+  setCanvasFixedSize, setCanvasMaxSize, setCameraScale,
+  setShowSplashScreen, setDebugWatermark, isTouchDevice,
   mouseWasPressed, keyWasPressed, inputClear,
   Render3DPlugin, render3D,
   WavedashPlugin, NewgroundsPlugin, Medal, medalsInit,
@@ -29,14 +29,22 @@ async function gameInit() {
   favIcon()
   setFontDefault(config.font);
 
-  const size = vec2(config.W, config.H);
+  config.lowQuality = isTouchDevice;
+  config.resScale = config.lowQuality ? .65 : 1;
+
+  const size = vec2(
+    Math.round(config.W * config.resScale),
+    Math.round(config.H * config.resScale)
+  );
   setCanvasFixedSize(size);
   setCanvasMaxSize(size);
+  setCameraScale(32 * config.resScale);
 
   new Render3DPlugin;
 
-  render3D.shadows = true;
-  render3D.shadowMapSize = 2048;
+  render3D.shadows = !config.lowQuality;
+  render3D.shadowMapSize = config.lowQuality ? 512 : 2048;
+  render3D.bloom = false;
 
   config.sceneManager = new SceneManager()
   config.sceneManager.changeScene(config.startScene);

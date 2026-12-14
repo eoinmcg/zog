@@ -3,6 +3,7 @@ import {
 } from 'littlejsengine';
 
 import Baddie from './baddie';
+import config from '../data/config';
 import state from '../data/state';
 import { fire, spark } from '../helpers/particles';
 
@@ -58,7 +59,7 @@ export default class Skull extends Baddie {
     this.pos3D.y = this.baseY + bob * this.bobHeight;
     this.rotation3D.z = bob * .15;
 
-    if (rand() > .7) {
+    if (rand() > (config.lowQuality ? .94 : .85)) {
       fire(this.pos3D);
     }
   }

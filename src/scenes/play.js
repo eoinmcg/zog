@@ -64,6 +64,7 @@ export default class Play extends Scene {
       vec3(0, 0.5, 0), 3
     );
 
+    render3D.bloom = false;
     render3D.camera.pos = vec3(0, 5, 12);
     this.cameraPos = render3D.camera.pos.copy()
 

@@ -25,7 +25,9 @@ export default class Coin extends EngineObject3D {
 
     this.name = 'coin';
     this.emissive = 1;
-    this.addChild(new Light3D(vec3(), 10, YELLOW));
+    if (!config.lowQuality) {
+      this.addChild(new Light3D(vec3(), 10, YELLOW));
+    }
 
   }
 

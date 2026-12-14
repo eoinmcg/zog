@@ -166,7 +166,8 @@ export default [
 
 function makeGround(col, grassNum = 50, grassTile = 0) {
   new EngineObject3D(vec3(), buildGrid(vec2(300), 1, col));
-  for (let i = grassNum; i--;) {
+  const count = config.lowQuality ? Math.ceil(grassNum * .4) : grassNum;
+  for (let i = count; i--;) {
     new Grass(true, col, grassTile)
   }
 }

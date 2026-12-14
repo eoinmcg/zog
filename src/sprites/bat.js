@@ -2,6 +2,7 @@ import {
   vec3, rand, sin, time, PI,
 } from 'littlejsengine';
 import Baddie from './baddie';
+import config from '../data/config';
 import state from '../data/state';
 import { fire, spark } from '../helpers/particles';
 
@@ -33,7 +34,7 @@ export default class Bat extends Baddie {
       sin(time * this.bobSpeed + this.bobPhase) * this.bobHeight;
     this.rotation3D.z = sin(time * this.bobSpeed + this.bobPhase) * .15;
 
-    if (rand() > .7) { spark(this.pos3D) }
+    if (rand() > (config.lowQuality ? .94 : .85)) { spark(this.pos3D) }
   }
 }
 

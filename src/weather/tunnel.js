@@ -94,7 +94,7 @@ export default class Tunnel extends EngineObject3D {
       halfWidth: options.halfWidth ?? 24,
       height: options.height ?? (shape === 'square' ? 12 : 3),
       archRise: options.archRise ?? 8,
-      pillars: options.pillars ?? true,
+      pillars: options.pillars ?? !isTouchDevice,
     };
     super(vec3(0, 0, 0), buildTunnelMesh(o));
 
@@ -103,28 +103,23 @@ export default class Tunnel extends EngineObject3D {
     this.offset = 0;                // how far the pattern has slid
     this.lamps = [];                // one per segment: { light, bars, baseIntensity, phase, broken }
 
-    let lightGlow = 5;
-
-    // if (isTouchDevice) {
-    o.pllars = false
-    render3D.bloom = false
-    lightGlow = false;
-
-    // }
+    render3D.bloom = false;
+    const lightGlow = false;
 
     const topY = shape === 'square' ? o.height : o.height + o.archRise;
     const lampY = topY - .5;
 
     // Lamp bars: a row down the middle that carries the light, plus side rows
     // for a wide tunnel (bars only; the engine uses just the 8 nearest lights).
-    const rows = o.halfWidth > 12 ? [-o.halfWidth * .5, 0, o.halfWidth * .5] : [0];
+    const rows = (!isTouchDevice && o.halfWidth > 12) ? [-o.halfWidth * .5, 0, o.halfWidth * .5] : [0];
+    const lampBarMesh = buildBox(vec3(3.5, .15, .5));
 
     for (let i = 0; i < SEGMENTS; i++) {
       const z = START_Z - i * PERIOD - RIB_EVERY / 2;     // halfway between two ribs
       const bars = [];
 
       for (const x of rows) {
-        const bar = new EngineObject3D(vec3(x, lampY, z), buildBox(vec3(3.5, .15, .5)), undefined, hsl(.11, .35, .95));
+        const bar = new EngineObject3D(vec3(x, lampY, z), lampBarMesh, undefined, hsl(.11, .35, .95));
         bar.emissive = 1;                               // emissive = ignores shading, so it glows
         bar.castShadow = false;
         this.addChild(bar);

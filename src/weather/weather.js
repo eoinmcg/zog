@@ -8,6 +8,7 @@ import {
   Color, BLACK, WHITE, rgb, hsl,
   drawText, drawTile, tile, PI, time
 } from 'littlejsengine';
+import gameConfig from '../data/config';
 // Weather.js - a swappable weather / sky system for LittleJS 3D
 //
 // A "preset" (see weather/alienGreen.js) is plain data describing the sky,
@@ -305,7 +306,8 @@ export default class Weather {
     if (!config) return;
     dt = Math.min(dt, .1);                              // no burst after a paused tab
 
-    this.spawnCarry += config.rate * dt;
+    const rate = gameConfig.lowQuality ? config.rate * .5 : config.rate;
+    this.spawnCarry += rate * dt;
     while (this.spawnCarry >= 1) {
       this.spawnCarry--;
       this.spawnScreenParticle();
