@@ -21,13 +21,13 @@ export class TimerSystem {
       e.ttl -= dt;
 
       if (e.ttl <= 0) {
-        e.cb();
-
         if (e.repeat) {
           e.ttl += e.maxTtl;
         } else {
           this.events.splice(i, 1);
         }
+
+        e.cb();
       }
     }
   }

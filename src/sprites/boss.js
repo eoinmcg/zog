@@ -39,10 +39,10 @@ export default class Boss extends EngineObject3D {
     this.animTick = 0;
     this.currentFrame = -1;
     this.upright = true;
-    this.maxEnergy = 30;
+    this.maxEnergy = 10;
     this.energy = this.maxEnergy;
     this.hitTimer = 0;
-    this.hitCooldown = 8;
+    this.hitCooldown = 15;
     this.dead = false;
     state.level.bossObj = this;
     this.normalColor = this.color;
@@ -198,15 +198,18 @@ export default class Boss extends EngineObject3D {
     if (this.attack === 'rush') {
       this.phaseTimer = 105; // safety fallback
       this.velocity3D = vec3(0, 0, 2.1);
+      config.sfx.play('bossRush');
     } else if (this.attack === 'fire') {
-      this.phaseTimer = 75;
+      this.phaseTimer = 85;
       this.burstTimer = 0;
       this.burstsLeft = 4;
       this.volleyIndex = 0;
+      this.fireDir = rand() < .5 ? 1 : -1;
     } else {
       this.phaseTimer = 30;
       new Shockwave(vec3(this.pos3D.x, .5, this.pos3D.z + 5));
       state.shake = .35;
+      config.sfx.play('bossShockwave');
     }
   }
 
@@ -224,7 +227,7 @@ export default class Boss extends EngineObject3D {
       if (this.burstsLeft > 0 && --this.burstTimer <= 0) {
         this.fire(this.volleyIndex++);
         --this.burstsLeft;
-        this.burstTimer = 14;
+        this.burstTimer = 18;
       }
       if (this.phaseTimer <= 0) this.endAttack();
     } else if (this.phaseTimer <= 0) {
@@ -249,15 +252,24 @@ export default class Boss extends EngineObject3D {
   }
 
   fire(index = 0) {
+    config.sfx.play('bossFire');
     const count = 5;
-    const gap = index % count;
-    const origin = this.pos3D.copy().add(vec3(0, 0, rand(0, 5)));
-    for (let i = 0; i < count; i++) {
-      // Rotating safe gap in each volley.
-      if (i === gap) continue;
-      new BossFire(origin.copy(), (i - 2) * .18, 0, .8 + index * .04);
-    }
+    const laneSpacing = 4.5;
+    const gaps = this.fireDir > 0 ? [1, 2, 3, 2] : [3, 2, 1, 2];
+    const gap = gaps[index % gaps.length];
 
+    const origin = this.pos3D.copy().add(vec3(0, -1, 2));
+    const speedZ = .75 + index * .04;
+    const frames = Math.max(1, -origin.z / speedZ);
+    const vy = (.8 - origin.y) / frames;
+
+    for (let i = 0; i < count; i++) {
+      // Sweeping safe gap across the center lanes
+      if (i === gap) continue;
+      const targetX = (i - 2) * laneSpacing;
+      const vx = (targetX - origin.x) / frames;
+      new BossFire(origin.copy(), vx, vy, speedZ);
+    }
   }
 
   collideWithObject(o) {
@@ -270,13 +282,11 @@ export default class Boss extends EngineObject3D {
   }
 
   takeDamage(amount = 1) {
-    if (this.dead) return;
+    if (this.dead || this.hitTimer > 0) return;
     this.energy = Math.max(0, this.energy - amount);
-    if (this.hitTimer <= 0) {
-      spark(this.pos3D.copy());
-      config.sfx.play('bossHit');
-      this.hitTimer = this.hitCooldown;
-    }
+    this.hitTimer = this.hitCooldown;
+    spark(this.pos3D.copy());
+    config.sfx.play('bossHit');
     if (this.energy <= 0) this.die();
   }
 

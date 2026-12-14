@@ -2,15 +2,20 @@ import { EngineObject3D, buildExtrude, vec3, rand, tile, vec2, time, Light3D } f
 import config from '../data/config';
 import { spark } from '../helpers/particles';
 
+let bossFireMesh;
+
 export default class BossFire extends EngineObject3D {
   constructor(pos3D, velocityX = 0, velocityY = 0, speedZ = .5) {
     const col = config.palette.grass.col;
-    super(pos3D, buildExtrude(tile(38, config.tileSize), vec2(1), .2), undefined, col);
+    bossFireMesh ||= buildExtrude(tile(38, config.tileSize), vec2(1), .2);
+    super(pos3D, bossFireMesh, undefined, col);
 
     this.name = 'enemy';
     this.type = 'bossProjectile';
     this.emissive = 1;
-    this.addChild(new Light3D(vec3(), 7, col));
+    if (!config.lowQuality) {
+      this.addChild(new Light3D(vec3(), 7, col));
+    }
     this.scale3D = vec3(1.2, 1.2, 2.4);
     this.size3D = vec3(.8, .8, 1.6);
     this.velocity3D = vec3(velocityX, velocityY, speedZ);
@@ -26,9 +31,13 @@ export default class BossFire extends EngineObject3D {
   update() {
     super.update();
     ++this.age;
+    if (this.pos3D.y < .8) {
+      this.pos3D.y = .8;
+      this.velocity3D.y = 0;
+    }
     this.rotation3D.x += .12;
     this.rotation3D.z += .08;
-    if (this.age % 6 === 0 && rand() > .35) spark(this.pos3D.copy());
+    if (this.age % (config.lowQuality ? 12 : 6) === 0 && rand() > .35) spark(this.pos3D.copy());
     if (this.pos3D.z > 12 || this.age > 150) this.destroy();
 
     const pulse = (Math.sin(time * 8 + this.pulseOffset) + 1) / 2;

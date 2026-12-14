@@ -5,7 +5,7 @@ import {
   setTileDefaultBleed, setFontDefault,
   setCanvasFixedSize, setCanvasMaxSize, setCameraScale,
   setShowSplashScreen, setDebugWatermark, isTouchDevice,
-  mouseWasPressed, keyWasPressed, inputClear,
+  mouseWasPressed, inputClear,
   Render3DPlugin, render3D,
   WavedashPlugin, NewgroundsPlugin, Medal, medalsInit,
 } from "littlejsengine";
@@ -84,12 +84,15 @@ async function gameInit() {
 
 function gameUpdate() {
     if (waitingForFocus) {
-        if (mouseWasPressed(0) || document.hasFocus() && keyWasPressed('Space'))
-        {
+        if (document.hasFocus()) {
             waitingForFocus = false;
-            inputClear(); // eat this click so the menu doesn't see it
+            if (mouseWasPressed(0)) {
+                inputClear(); // eat this click so the menu doesn't see it
+                return;
+            }
+        } else {
+            return; // skip menu/game logic while unfocused
         }
-        return; // skip menu/game logic this frame
     }
 
   config.sceneManager.update();

@@ -1,4 +1,4 @@
-const cacheName = "escape-from-zog-v-a0b05ae";
+const cacheName = "escape-from-zog-v-34b9f6c";
 const assets = [
   "./Orbitron-ExtraBold.ttf",
   "./apple-icon-180.png",
