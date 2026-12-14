@@ -1,23 +1,26 @@
 import {
   EngineObject3D, buildExtrude, Light3D,
-  tile, vec2, vec3, rand, YELLOW
+  tile, vec2, vec3, rand, YELLOW, engineImageFont
 } from 'littlejsengine'
 
 import config from "../data/config";
 import state from "../data/state";
 import { collect } from "../helpers/particles";
+import { addCombo, addScore } from "../helpers/combo";
+import Alert from "./alert";
 
 let coinMesh;
 
 export default class Coin extends EngineObject3D {
 
-  constructor(pos) {
+  constructor(pos, trail = null) {
 
     coinMesh ||= buildExtrude(tile(20, config.tileSize), vec2(1), .2);
     pos = pos || vec3(rand(-5, 5), 1, -50)
 
     super(pos, coinMesh)
     this.color = YELLOW
+    this.trail = trail;
 
     this.setCollision(true, false)
 
@@ -50,12 +53,40 @@ export default class Coin extends EngineObject3D {
 
     this.destroy()
     collect(o.pos3D.add(vec3(0, 0, 0)))
-    config.sfx.play('alert')
-    state.score += 50
+
+    addCombo(1);
+    addScore(50);
     state.coins += 1
     state.levelCoinsCollected += 1 // per level
 
-    if (state.levelCoinsCollected > 50) {
+    if (this.trail) {
+      this.trail.collected += 1;
+      const pitch = 1 + (this.trail.collected - 1) * .12;
+      config.sfx.play('alert', false, 1, pitch, 0);
+
+      if (this.trail.collected === this.trail.total) {
+        addCombo(3);
+        addScore(200);
+        state.coins += 2;
+        state.levelCoinsCollected += 2;
+        config.sfx.play('score', false, 1, 1.15, 0);
+        new Alert({
+          text: 'CLEAN SWEEP! +2C',
+          pos: vec2(0, 6.2),
+          fontSize: .65,
+          imageFont: engineImageFont,
+          col: 'yellow',
+          outline: 'black',
+          teletype: false,
+          ttl: 1,
+          yVel: .05,
+        });
+      }
+    } else {
+      config.sfx.play('alert')
+    }
+
+    if (state.levelCoinsCollected >= 75) {
       config.medalByKey.bling.unlock();
     }
   }

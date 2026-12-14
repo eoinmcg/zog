@@ -134,8 +134,9 @@ export default function spawnCoins() {
     }
   }
 
+  const trail = { total: bestPositions.length, collected: 0 };
   for (const pos of bestPositions) {
-    new Coin(pos);
+    new Coin(pos, trail);
   }
 }
 

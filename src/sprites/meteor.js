@@ -69,9 +69,5 @@ export default class Meteor extends Baddie {
     if (++this.fireTick % (config.lowQuality ? 8 : 4) === 0) {
       fire(this.pos3D);
     }
-    // if (!this.hasCrashed) {
-    //   spark(this.pos3D.add(vec3(0, 1, 0)));
-    //   state.shake = .5
-    // }
   }
 }

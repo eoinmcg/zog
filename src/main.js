@@ -145,7 +145,10 @@ setLoadProgress(25)
 preloadAudio(startGame)
 
 
-// naughty, naughty
-Array.prototype.rnd = function() {
-  return this[Math.floor(Math.random() * this.length)];
-};
+// non-enumerable so `for..in` loops over arrays never see 'rnd'
+Object.defineProperty(Array.prototype, 'rnd', {
+  value() {
+    return this[Math.floor(Math.random() * this.length)];
+  },
+  configurable: true,
+});

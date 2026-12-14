@@ -24,6 +24,8 @@ import Portal from '../sprites/portal';
 import Scene from './scene';
 
 import { updateLevelPhases } from '../helpers/updateLevelPhases';
+import { resetWorldCurve, updateWorldCurve, clearWorldCurve } from '../helpers/worldCurve';
+import { resetCombo, updateCombo } from '../helpers/combo';
 import spawners from '../data/spawners';
 
 import {
@@ -77,6 +79,7 @@ export default class Play extends Scene {
     );
 
     render3D.bloom = false;
+    resetWorldCurve();
     render3D.camera.pos = vec3(0, 5, 12);
     this.cameraPos = render3D.camera.pos.copy()
 
@@ -85,6 +88,7 @@ export default class Play extends Scene {
     this.initWeather(state.level.weather);
 
     state.levelCoinsCollected = 0
+    resetCombo();
 
     const font = engineImageFont;
     new Alert({
@@ -150,12 +154,6 @@ export default class Play extends Scene {
   update() {
     super.update();
 
-    if (this.tunnel) {
-      this.tunnel.speed = (state.gameOver || state.level.exitReached)
-        ? 0
-        : state.speed * 90;
-    }
-
     config.weather?.update();
 
     if (state.level?.ufo) {
@@ -183,11 +181,13 @@ export default class Play extends Scene {
     if (!state.gameOver && !state.level.exitReached) {
       state.level.completed += timeDelta
     }
+    updateCombo(timeDelta);
     state.level.percentComplete = (state.level.completed / state.level.distance) * 100
 
     if (!state.level.isFinished && !state.gameOver) {
       updateLevelPhases(state.level, timeDelta, spawners);
     }
+    updateWorldCurve();
     this.updateCamera();
 
     if (state.level.completed >= state.level.distance
@@ -327,7 +327,13 @@ export default class Play extends Scene {
 
   }
 
+  exit() {
+    clearWorldCurve();
+    super.exit();
+  }
+
   restartGame() {
+    clearWorldCurve();
     this.cleanup();
     const level = state.currentLevel
     resetState();
@@ -336,6 +342,7 @@ export default class Play extends Scene {
   }
 
   quitGame() {
+    clearWorldCurve();
     this.cleanup();
     config.sceneManager.changeScene('Splash');
   }
@@ -377,6 +384,26 @@ export default class Play extends Scene {
       vec2(0, 11),
       1, true, col
     );
+
+    if (state.multiplier > 1 && state.comboTimer > 0 && !state.gameOver) {
+      const multCols = [
+        WHITE,
+        WHITE,
+        config.palette.yellow.col,
+        config.palette.grass.col,
+        config.palette.pink.col,
+        config.palette.red.col,
+      ];
+      const mCol = multCols[state.multiplier] || config.palette.yellow.col;
+      const label = `${state.multiplier}X COMBO`;
+      font.drawText(label, vec2(0, 9.5), .6, true, BLACK);
+      font.drawText(label, vec2(0, 9.6), .6, true, mCol);
+
+      const barW = 5;
+      const ratio = clamp(state.comboTimer / (state.comboMaxTimer || 4.5), 0, 1);
+      drawRect(vec2(0, 8.9), vec2(barW, .18), BLACK);
+      drawRect(vec2(-barW / 2 + (barW * ratio) / 2, 8.9), vec2(barW * ratio, .18), mCol);
+    }
 
     if (state.gameOver) {
       this.renderGameOver();

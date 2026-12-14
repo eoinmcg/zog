@@ -1,8 +1,9 @@
 import {
   EngineObject3D, vec3, vec2, Mesh, buildBox, hsl,
-  render3D, buildMatrix, Light3D, timeDelta, time, tile,
+  render3D, buildMatrix, Light3D, time,
   isTouchDevice
 } from 'littlejsengine'
+import state from '../data/state';
 // Tunnel.js - an endless tunnel for the runner: walls, ceiling, ribs, pillars and flickering lamps
 //
 // One long shell mesh that slides toward the camera and wraps around, like
@@ -86,6 +87,19 @@ function buildTunnelMesh(o) {
   return mesh;
 }
 
+const tunnelMeshCache = new Map();
+let lampBarMesh;
+
+function getTunnelMesh(o) {
+  const key = `${o.shape}:${o.halfWidth}:${o.height}:${o.archRise}:${o.pillars}`;
+  let mesh = tunnelMeshCache.get(key);
+  if (!mesh) {
+    mesh = buildTunnelMesh(o);
+    tunnelMeshCache.set(key, mesh);
+  }
+  return mesh;
+}
+
 export default class Tunnel extends EngineObject3D {
   constructor(options = {}) {
     const shape = options.shape ?? 'square';
@@ -96,23 +110,22 @@ export default class Tunnel extends EngineObject3D {
       archRise: options.archRise ?? 8,
       pillars: options.pillars ?? !isTouchDevice,
     };
-    super(vec3(0, 0, 0), buildTunnelMesh(o));
+    super(vec3(0, 0, 0), getTunnelMesh(o));
 
+    this.castShadow = false;
     this.options = o;
-    this.speed = 0;                 // world speed in units per second; set by the game every frame
     this.offset = 0;                // how far the pattern has slid
     this.lamps = [];                // one per segment: { light, bars, baseIntensity, phase, broken }
 
     render3D.bloom = false;
-    const lightGlow = false;
 
     const topY = shape === 'square' ? o.height : o.height + o.archRise;
     const lampY = topY - .5;
 
     // Lamp bars: a row down the middle that carries the light, plus side rows
-    // for a wide tunnel (bars only; the engine uses just the 8 nearest lights).
+    // for a wide tunnel (bars only; lights on every other segment for performance).
     const rows = (!isTouchDevice && o.halfWidth > 12) ? [-o.halfWidth * .5, 0, o.halfWidth * .5] : [0];
-    const lampBarMesh = buildBox(vec3(3.5, .15, .5));
+    lampBarMesh ||= buildBox(vec3(3.5, .15, .5));
 
     for (let i = 0; i < SEGMENTS; i++) {
       const z = START_Z - i * PERIOD - RIB_EVERY / 2;     // halfway between two ribs
@@ -126,27 +139,31 @@ export default class Tunnel extends EngineObject3D {
         bars.push(bar);
       }
 
-      // the real light, in the middle: bigger radius for a wider tunnel
-      const light = new Light3D(vec3(0, lampY - .3, z), Math.max(26, o.halfWidth * 1.7), hsl(.1, .7, .65), 1.5);
-      if (lightGlow) {
-        light.glow = lightGlow;
+      // Real Light3D on every other segment (6 total instead of 12) to stay well within GPU light budget
+      let light = null;
+      if (i % 2 === 0) {
+        light = new Light3D(vec3(0, lampY - .3, z), Math.max(32, o.halfWidth * 2), hsl(.1, .7, .65), 1.5);
+        this.addChild(light);
       }
-      this.addChild(light);
 
-      this.lamps.push({ light, bars, baseIntensity: light.intensity, phase: Math.random() * 100, broken: i % 4 === 1 });
+      this.lamps.push({ light, bars, baseIntensity: 1.5, phase: Math.random() * 100, broken: i % 4 === 1 });
     }
   }
 
   update() {
-    // slide, and wrap every PERIOD so it repeats seamlessly
-    this.offset += this.speed * timeDelta;
-    this.pos3D.z = this.offset % PERIOD;
+    // Slide in lockstep with Ground (fixed-step state.speed per tick) and wrap every PERIOD
+    if (!state.gameOver && !state.level.exitReached) {
+      this.offset = (this.offset + state.speed) % PERIOD;
+    }
+    this.pos3D.z = this.offset;
 
     // flicker: all lamps hum a little, "broken" ones cut out now and then
     for (const lamp of this.lamps) {
       const hum = 1 + .06 * Math.sin(time * 50 + lamp.phase);
       const cutOut = lamp.broken && Math.sin(time * 23 + lamp.phase) * Math.sin(time * 7.3 + lamp.phase * 2) > .5;
-      lamp.light.intensity = lamp.baseIntensity * (cutOut ? .08 : hum);
+      if (lamp.light) {
+        lamp.light.intensity = lamp.baseIntensity * (cutOut ? .08 : hum);
+      }
       for (const bar of lamp.bars) bar.emissive = cutOut ? .1 : 1;
     }
   }

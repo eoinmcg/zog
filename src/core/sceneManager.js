@@ -1,12 +1,13 @@
 import {
   engineObjectsDestroy, engineObjects,
-  inputClear, keyIsDown
+  inputClear
 } from "littlejsengine";
 import { resetEvents } from "../data/state.js";
 import { stopMusic } from "../helpers/music.js";
 import config from "../data/config.js";
 
 import Play from "../scenes/play.js";
+import Intro from "../scenes/intro.js";
 import Splash from "../scenes/splash.js";
 import Help from "../scenes/help.js";
 import Settings from "../scenes/settings.js";
@@ -20,6 +21,7 @@ import Skull from "../scenes/skull";
 
 const Scenes = {
   Play: Play,
+  Intro: Intro,
   Splash: Splash,
   Help: Help,
   Settings: Settings,
@@ -97,8 +99,5 @@ export default class SceneManager {
 
   clearInput() {
     inputClear();
-    for (let key in keyIsDown) {
-      keyIsDown[key] = false;
-    }
   }
 }

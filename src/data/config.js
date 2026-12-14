@@ -29,4 +29,24 @@ export default {
   ],
   tracks: [],
   music: null,
+  ground: {
+    scrollingPattern: true, // #1: scrolling patterned outer ground
+    laneBorders: true,      // #2: center track with ±12 playable lane rails
+    perLevelThemes: false,   // #3: per-level ground/prop themes (false = tinted by level.groundCol)
+    roadsideProps: true,    // #4: 3D upright roadside props (false = original flat grass tiles)
+    grass: true,            // false = disable both 3D roadside props and flat grass tiles
+    outerHills: true,       // #5: rolling 3D hills outside the playable track
+    worldCurve: false,       // subtle Subway Surfers-style vertex curve toward horizon
+  },
 }
+
+/** Ground hills usage:
+ground: {
+  hillStyle: 'mesa', // 'rolling' | 'mesa' | 'jagged' | 'berms' | 'flat'
+  hillAmp: 18,       // height
+  hillStartX: 15,    // how close to the track hills begin rising
+  hillRampW: 16,     // transition slope width
+  hillFreq: 2,       // integer Z-frequency (1 or 2, stays seamlessly periodic)
+}
+ 
+**/

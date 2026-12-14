@@ -12,6 +12,7 @@ import config from '../data/config';
 import state from '../data/state';
 import keys from '../data/keys';
 import { dust, spark, jetpackFlame } from '../helpers/particles';
+import { resetCombo } from '../helpers/combo';
 import { playMusic, stopMusic } from '../helpers/music';
 import Laser from './laser'
 import Ded from './ded'
@@ -304,6 +305,7 @@ export default class Player extends EngineObject3D {
   loseLive(o) {
     if (this.recover > 0 || state.level?.exitReached) return
 
+    resetCombo();
     state.lives -= 1
     this.recover = 2
     config.sfx.play('hurt')

@@ -45,8 +45,8 @@ export default class Sfx {
     instance = this;
   }
 
-  play(name, pos = false) {
+  play(name, pos = false, volume = 1, pitch = 1, randomnessScale = 1) {
     if (state.mute) { return; }
-    sounds[name].play(pos);
+    sounds[name].play(pos, volume, pitch, randomnessScale);
   }
 }

@@ -1,6 +1,6 @@
 import {
-  EngineObject3D, Color, buildGrid,
-  vec2, vec3, PI, WHITE,
+  EngineObject3D, Color,
+  vec3, PI,
 } from 'littlejsengine'
 
 import alienGreen from '../weather/alienGreen';
@@ -14,6 +14,7 @@ import spacePort from '../weather/spacePort';
 
 import Boss from '../sprites/boss';
 import Grass from "../sprites/grass";
+import Ground, { getGroundConfig } from "../sprites/ground";
 import config from './config';
 import state from './state';
 
@@ -33,12 +34,12 @@ const bgs = [
 export default [
   {
     title: 'ALIENOPOLIS',
-    speed: .7,
+    speed: .65,
     distance: 50,
     weather: bgs[0],
     music: 3,
     groundCol: new Color(.1, .5, .5),
-    setUp() { makeGround(this.groundCol) },
+    setUp() { makeGround(this.groundCol, 'alien') },
     phases: [
       { start: 10, end: 95, types: ['coins'], freq: [4, 6] },
       // { start: 0, end: 75, types: ['seeker'], freq: [3, 5] },
@@ -49,15 +50,28 @@ export default [
       { start: 60, end: 90, types: ['totem'], freq: [.4, .8] },
       // { start: 0, end: 75, types: ['wave.left', 'wave.right', 'wave.center'], freq: [3, 5] },
     ],
+    ground: {
+      scrollingPattern: false, // #1: scrolling patterned outer ground
+      laneBorders: true,      // #2: center track with ±12 playable lane rails
+    },
+
   },
   {
     title: 'CRAWLSPACE',
-    speed: .7,
+    speed: .72,
     distance: 60,
     weather: bgs[2],
     music: 2,
     groundCol: new Color(.1, .4, .4),
-    setUp() { makeGround(this.groundCol) },
+    ground: {
+      scrollingPattern: false, // #1: scrolling patterned outer ground
+      laneBorders: true,      // #2: center track with ±12 playable lane rails
+      roadsideProps: false,    // #4: 3D upright roadside props (false = original flat grass tiles)
+      grass: false,            // no grass/props inside the tunnel
+      outerHills: false,       // #5: rolling 3D hills outside the playable track
+    },
+
+    setUp() { makeGround(this.groundCol, 'tunnel') },
     phases: [
       { start: 3, end: 90, types: ['crawler'], freq: [1, 2] },
       { start: 0, end: 45, types: ['obstacle.long'], freq: [.5, 1] },
@@ -72,12 +86,17 @@ export default [
   },
   {
     title: 'A LITTLE SHOWER',
-    speed: .7,
+    speed: .78,
     distance: 50,
     weather: bgs[4],
     music: 4,
     groundCol: new Color(.9, .6, .6),
-    setUp() { makeGround(this.groundCol) },
+
+    ground: {
+      laneBorders: false,
+      hillStyle: 'jagged',
+    },
+    setUp() { makeGround(this.groundCol, 'desert') },
     phases: [
       { start: 5, end: 15, types: ['meteor'], freq: [1, 2] },
       { start: 15, end: 30, types: ['seeker'], freq: [2, 3] },
@@ -93,12 +112,12 @@ export default [
   },
   {
     title: 'NIGHT FRIGHT',
-    speed: .7,
+    speed: .84,
     distance: 50,
     weather: bgs[1],
     music: 5,
     groundCol: new Color(.4, .3, .4),
-    setUp() { makeGround(this.groundCol) },
+    setUp() { makeGround(this.groundCol, 'night') },
     phases: [
       { start: 3, end: 95, types: ['crawler'], freq: [1, 2] },
       { start: 0, end: 95, types: ['obstacle'], freq: [.3, .8] },
@@ -107,6 +126,11 @@ export default [
       { start: 20, end: 95, types: ['skull'], freq: [1, 2] },
 
     ],
+    ground: {
+      laneBorders: false,
+      hillStyle: 'mesa',
+      hillAmp: 72,
+    },
     obstacles: {
       col: 'white',
       tile: 31,
@@ -115,13 +139,18 @@ export default [
   },
   {
     title: 'SPACE PORT',
-    speed: .7,
+    speed: .9,
     distance: 50,
     weather: bgs[6],
     music: 6,
     groundCol: new Color(.4, .3, .4),
+    ground: {
+      laneBorders: false,
+      hillStyle: 'berms',
+    },
+
     setUp() {
-      makeGround(this.groundCol)
+      makeGround(this.groundCol, 'spaceport')
       this.ufo = new EngineObject3D(vec3(6, 10, -200), config.models.ufo.mesh);
       this.ufo.rotation3D.x = -PI * .5
       this.ufo.scale3D = vec3(20);
@@ -149,8 +178,16 @@ export default [
     groundCol: new Color(.4, .3, .4),
     portal: false,
     boss: true,
+    ground: {
+      laneBorders: false,
+      hillStyle: 'flat',
+      roadsideProps: false,
+      grass: false
+    },
+
+
     setUp() {
-      makeGround(this.groundCol)
+      makeGround(this.groundCol, 'spaceport')
       this.ufo = new EngineObject3D(vec3(6, 2, -80), config.models.ufo.mesh);
       this.ufo.rotation3D.x = -PI * .5
       this.ufo.scale3D = vec3(20);
@@ -164,10 +201,13 @@ export default [
   },
 ]
 
-function makeGround(col, grassNum = 50, grassTile = 0) {
-  new EngineObject3D(vec3(), buildGrid(vec2(300), 1, col));
-  const count = config.lowQuality ? Math.ceil(grassNum * .4) : grassNum;
+function makeGround(col, theme = 'alien', grassNum = 36, grassTile = 0) {
+  const opts = getGroundConfig();
+  new Ground(theme, col);
+  if (opts.grass === false) return;
+  const baseCount = opts.roadsideProps !== false ? grassNum : 50;
+  const count = config.lowQuality ? Math.ceil(baseCount * .45) : baseCount;
   for (let i = count; i--;) {
-    new Grass(true, col, grassTile)
+    new Grass(true, col, theme, grassTile);
   }
 }

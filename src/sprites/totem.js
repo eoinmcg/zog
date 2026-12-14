@@ -6,6 +6,7 @@ import { boom, spark } from '../helpers/particles';
 
 import config from '../data/config';
 import state from '../data/state';
+import { addCombo, addScore } from '../helpers/combo';
 
 let totemBoxMesh;
 let totemMaskMesh;
@@ -77,7 +78,8 @@ export default class Totem extends EngineObject3D {
     if (this.health <= 0) {
       this.destroy(o);
       boom(o.pos3D.add(vec3(0, 0, 3)));
-      state.score += this.value;
+      addCombo(2);
+      addScore(this.value);
     } else {
       this.color = RED;
       spark(this.pos3D);

@@ -7,6 +7,7 @@ import {
 import Baddie from './baddie';
 import config from '../data/config';
 import state from '../data/state';
+import { addCombo, addScore } from '../helpers/combo';
 import { wavePatterns } from '../data/wavePatterns';
 
 export default class Wave extends Baddie {
@@ -105,7 +106,8 @@ export default class Wave extends Baddie {
 
     if (wave.remaining === 0) {
       state.waves.delete(this.waveId);
-      state.score += 50
+      addCombo(3);
+      addScore(50);
       // console.log('WAVE DESTROYED');
     }
   }

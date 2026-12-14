@@ -82,7 +82,7 @@ export default class Splash extends Scene {
         state.plays += 1;
         // playMusic(1)
         resetState()
-        config.sceneManager.changeScene('Play')
+        config.sceneManager.changeScene('Intro')
       }
     }
 

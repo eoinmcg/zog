@@ -218,11 +218,12 @@ export default class Weather {
   // ---- rain: one particle emitter above the road ---------------------------
   setupRain(rain) {
     if (!rain) return;
+    const rate = gameConfig.lowQuality ? Math.max(1, rain.rate * .45) : rain.rate;
     this.rain = new ParticleEmitter3D(
       rain.position,                  // center of the spawn area
       rain.area,                      // size of the spawn area (vec3)
       0,                              // emit forever
-      rain.rate,                      // drops per second
+      rate,                           // drops per second
       rain.cone ?? .02,               // spread angle: almost straight by default
       undefined,                      // plain particles, no sprite
       rain.colorStart[0], rain.colorStart[1],
@@ -236,7 +237,7 @@ export default class Weather {
     // The emitter shoots along its own "up". Default: flipped to shoot down, slanted by `tilt`.
     // A preset can pass its own `rotation` instead (e.g. sideways for blowing sand).
     this.rain.rotation3D = rain.rotation ?? vec3(PI - (rain.tilt || 0), 0, 0);
-    this.rain.trailTime = rain.streak || 0;              // draw as short streaks (0 = plain dots)
+    this.rain.trailTime = gameConfig.lowQuality ? 0 : (rain.streak || 0); // draw as short streaks (0 = plain dots)
     this.rain.emissive = 1;
   }
 

@@ -7,6 +7,7 @@ import {
 import config from '../data/config';
 import state from '../data/state';
 import { boom, spark, fire } from '../helpers/particles';
+import { addCombo, addScore } from '../helpers/combo';
 
 const extrudeMeshCache = new Map();
 
@@ -102,7 +103,8 @@ export default class Baddie extends EngineObject3D {
     if (this.health <= 0) {
       this.destroy(o);
       boom(o.pos3D.add(vec3(0, 0, 3)));
-      state.score += this.value;
+      addCombo(2);
+      addScore(this.value);
     } else {
       this.color = RED;
       spark(this.pos3D);
