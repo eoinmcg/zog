@@ -4,14 +4,14 @@ export default {
     max: 4,
     current: 0,
     owned: false,
-    cost: 20,
+    cost: 30,
   },
   jetpack: {
     tile: 24,
     max: 4,
     current: 1,
     owned: true,
-    cost: 20,
+    cost: 30,
   },
   glasses: {
     tile: 35,

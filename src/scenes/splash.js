@@ -124,8 +124,9 @@ export default class Splash extends Scene {
 
     const font = engineImageFont
 
-    font.drawText('HI: ' + state.hiScore, vec2(0, 10.9), .8, true, config.palette.plum.col)
-    font.drawText('HI: ' + state.hiScore, vec2(0, 11), .8, true)
+    const hi = String(state.hiScore).padStart(6, '0');
+    font.drawText('HI: ' + hi, vec2(0, 10.9), .8, true, config.palette.plum.col)
+    font.drawText('HI: ' + hi, vec2(0, 11), .8, true)
 
   }
 

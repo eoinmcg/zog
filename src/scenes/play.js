@@ -24,6 +24,7 @@ import Portal from '../sprites/portal';
 import Scene from './scene';
 
 import { updateLevelPhases } from '../helpers/updateLevelPhases';
+import ChunkDirector from '../helpers/chunkDirector';
 import { resetWorldCurve, updateWorldCurve, clearWorldCurve } from '../helpers/worldCurve';
 import { resetCombo, updateCombo } from '../helpers/combo';
 import spawners from '../data/spawners';
@@ -120,6 +121,9 @@ export default class Play extends Scene {
       triggered: false,
     }));
 
+    const useChunks = (state.level.useChunks ?? config.useChunks) && state.level.chunks?.length;
+    this.chunkDirector = useChunks ? new ChunkDirector(state.level.chunks) : null;
+
     state.speed = state.level.speed;
 
     if (state.currentLevel === 1) {
@@ -189,7 +193,11 @@ export default class Play extends Scene {
     state.level.percentComplete = (state.level.completed / state.level.distance) * 100
 
     if (!state.level.isFinished && !state.gameOver) {
-      updateLevelPhases(state.level, timeDelta, spawners);
+      if (this.chunkDirector) {
+        this.chunkDirector.update(timeDelta, state.level.percentComplete);
+      } else {
+        updateLevelPhases(state.level, timeDelta, spawners);
+      }
     }
     updateWorldCurve();
     this.updateCamera();
@@ -406,7 +414,7 @@ export default class Play extends Scene {
   render() {
     const font = engineImageFont;
 
-    const score = String(state.score).padStart(5, '0');
+    const score = String(state.score).padStart(6, '0');
     const col = state.newHiscore ? config.palette.yellow.col : WHITE
     font.drawText(
       score,

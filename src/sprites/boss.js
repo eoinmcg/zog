@@ -282,7 +282,11 @@ export default class Boss extends EngineObject3D {
   }
 
   takeDamage(amount = 1) {
-    if (this.dead || this.hitTimer > 0) return;
+    if (this.dead) return;
+    if (this.hitTimer > 0) {
+      config.sfx.play('bossArmor');
+      return;
+    }
     this.energy = Math.max(0, this.energy - amount);
     this.hitTimer = this.hitCooldown;
     spark(this.pos3D.copy());

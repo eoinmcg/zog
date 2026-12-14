@@ -467,8 +467,8 @@ export default class Shop extends Scene {
   }
 
   getPrice(o) {
-    if (!o.stats) return 20; // Surprise!
-    return 20 * (o.stats.current + 1);
+    if (!o.stats) return 30; // Surprise!
+    return 30 * (o.stats.current + 1);
   }
 
 }

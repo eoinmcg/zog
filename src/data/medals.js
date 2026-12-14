@@ -20,7 +20,7 @@ export default {
   bling: {
     id: 2,
     name: 'Bling!',
-    desc: 'Collect 75 coins on a single level',
+    desc: 'Collect 150 coins in a single run',
     icon: '🪙',
     // src: 'medals/bling.png',
     ng: 94121,
@@ -42,5 +42,13 @@ export default {
     icon: '🔥',
     // ng: add Newgrounds medal ID when created
     wd: 'unstoppable',
+  },
+  stomper: {
+    id: 5,
+    name: 'Stomper',
+    desc: 'Smash a crate or baddie with a stomp!',
+    icon: '🥾',
+    // ng: add Newgrounds medal ID when created
+    wd: 'stomper',
   }
 }

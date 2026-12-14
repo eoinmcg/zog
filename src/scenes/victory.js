@@ -340,7 +340,7 @@ export default class Victory extends Scene {
       drawText('THE END', vec2(.1, 7.7), 3.0, BLACK, 0, BLACK, 'center', config.font);
       drawText('THE END', vec2(0, 7.8), 3.0, YELLOW, 0, BLACK, 'center', config.font);
 
-      const scoreText = `FINAL SCORE: ${String(state.score).padStart(5, '0')}`;
+      const scoreText = `FINAL SCORE: ${String(state.score).padStart(6, '0')}`;
       font.drawText(scoreText, vec2(0, 4.9), .75, true, BLACK);
       font.drawText(scoreText, vec2(0, 5.0), .75, true, WHITE);
 

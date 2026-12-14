@@ -81,7 +81,21 @@ export default class Baddie extends EngineObject3D {
     }
   }
 
+  stompBy(player) {
+    if (this.destroyed || !this.stompable) return false;
+    this.health = 0;
+    const hitPos = this.pos3D.copy();
+    this.destroy(player);
+    boom(hitPos);
+    addCombo(2);
+    addScore(this.value);
+    config.sfx.play('smash');
+    config.medalByKey?.stomper?.unlock();
+    return true;
+  }
+
   collideWithObject(o) {
+    if (this.destroyed) return;
     if (o.name === 'enemy') return;
 
     if (o.name === 'laser') {
@@ -97,6 +111,12 @@ export default class Baddie extends EngineObject3D {
     }
 
     if (o.name === 'player') {
+      if (this.stompable && (o.fastFalling || o.stompGrace > 0)) {
+        if (this.stompBy(o)) {
+          o.onStomp();
+        }
+        return;
+      }
       o.loseLive(this);
     }
 

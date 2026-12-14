@@ -17,6 +17,7 @@ import Grass from "../sprites/grass";
 import Ground, { getGroundConfig } from "../sprites/ground";
 import config from './config';
 import state from './state';
+import { alienChunks, tunnelChunks, nightChunks } from './chunks';
 
 const bgs = [
   alienGreen,
@@ -40,6 +41,7 @@ export default [
     music: 3,
     groundCol: new Color(.1, .5, .5),
     setUp() { makeGround(this.groundCol, 'alien') },
+    chunks: alienChunks,
     phases: [
       { start: 10, end: 95, types: ['coins'], freq: [4, 6] },
       // { start: 0, end: 75, types: ['seeker'], freq: [3, 5] },
@@ -72,6 +74,7 @@ export default [
     },
 
     setUp() { makeGround(this.groundCol, 'tunnel') },
+    chunks: tunnelChunks,
     phases: [
       { start: 3, end: 90, types: ['crawler'], freq: [1, 2] },
       { start: 0, end: 45, types: ['obstacle.long'], freq: [.5, 1] },
@@ -118,6 +121,7 @@ export default [
     music: 5,
     groundCol: new Color(.4, .3, .4),
     setUp() { makeGround(this.groundCol, 'night') },
+    chunks: nightChunks,
     phases: [
       { start: 3, end: 95, types: ['crawler'], freq: [1, 2] },
       { start: 0, end: 95, types: ['obstacle'], freq: [.3, .8] },

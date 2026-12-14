@@ -14,7 +14,7 @@ let cylinderMesh;
 const brickTextureCache = new Map();
 
 export default class Obstacle extends EngineObject3D {
-  constructor(pos3D, size = 1, long = 1, angles = 3) {
+  constructor(pos3D, size = 1, long = 1, angles = 3, fixedAngle = null) {
 
     let texture,
       p = config.palette,
@@ -35,14 +35,18 @@ export default class Obstacle extends EngineObject3D {
     if (settings?.shape === 'spike') {
       coneMesh ||= buildCone(1, 1);
       shape = coneMesh;
-      zRot = PI * .5 * randSign();
+      zRot = fixedAngle !== null ? fixedAngle : PI * .5 * randSign();
     } else {
       cylinderMesh ||= buildCylinder(1, 1);
       shape = cylinderMesh;
-      switch (randInt(angles)) {
-        case 0: zRot = 0; break;
-        case 1: zRot = PI * .25 * randSign(); break;
-        case 2: zRot = PI * .5; break;
+      if (fixedAngle !== null) {
+        zRot = fixedAngle;
+      } else {
+        switch (randInt(angles)) {
+          case 0: zRot = 0; break;
+          case 1: zRot = PI * .25 * randSign(); break;
+          case 2: zRot = PI * .5; break;
+        }
       }
     }
 
@@ -53,12 +57,12 @@ export default class Obstacle extends EngineObject3D {
     this.setCollision(true, true); // takes part in solid collision, and blocks
     this.rotation3D.z = zRot
 
-    this.castShadow = true
+    this.castShadow = !config.lowQuality && config.weather?.name !== 'darkTunnel';
     this.velocity3D = vec3(0, 0, state.speed);
     this.name = 'obstacle'
 
 
-    if (config.weather && config.weather.name === 'darkTunnel' && this.rotation3D.z === 0) {
+    if (fixedAngle === null && config.weather && config.weather.name === 'darkTunnel' && this.rotation3D.z === 0) {
       this.rotation3D.z = PI * .5;
     }
 

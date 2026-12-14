@@ -1,3 +1,4 @@
+import config from '../data/config';
 import state from '../data/state';
 
 const COMBO_DURATION = 4.5;
@@ -21,7 +22,11 @@ export function addCombo(amount = 1) {
   state.comboTimer = COMBO_DURATION;
   state.comboMaxTimer = COMBO_DURATION;
   state.multiplier = getMultiplier(state.combo);
-  return state.multiplier > prevMult;
+  const leveledUp = state.multiplier > prevMult;
+  if (leveledUp) {
+    config.sfx?.play('comboUp', false, 1, .88 + state.multiplier * .09, 0);
+  }
+  return leveledUp;
 }
 
 export function addScore(points) {
@@ -42,6 +47,9 @@ export function updateCombo(dt) {
   if (!state.combo || state.gameOver || state.level?.exitReached) return;
   state.comboTimer -= dt;
   if (state.comboTimer <= 0) {
+    if (state.multiplier >= 3) {
+      config.sfx?.play('comboBreak', false, 1, 1, 0);
+    }
     resetCombo();
   }
 }

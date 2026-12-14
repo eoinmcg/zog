@@ -7,7 +7,7 @@ import Coin from './coin';
 import state from '../data/state';
 
 export default class Crawler extends Baddie {
-  constructor(pos) {
+  constructor(pos, dir = null) {
     super(pos, {
       animFrames: [58, 59],
       // animFrames: [40, 41, 42],
@@ -17,11 +17,12 @@ export default class Crawler extends Baddie {
       type: 'drone',
       scale: vec3(2)
     });
-    this.velocity3D = vec3(.1 * randSign(), 0, state.speed);
+    this.velocity3D = vec3(.1 * (dir ?? randSign()), 0, state.speed);
     this.speedFactor = 1.1;
 
     this.emissive = 1;
     this.pos3D.y = .9;
+    this.stompable = true;
   }
 
   update() {

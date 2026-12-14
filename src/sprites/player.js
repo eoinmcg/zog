@@ -1,5 +1,5 @@
 import {
-  EngineObject3D, buildExtrude, render3D,
+  EngineObject3D, buildExtrude, render3D, engineObjects,
   tile, vec2, vec3, Trail3D,
   PI, tweak, timeDelta, time,
   clamp, lerp, rand, setPaused,
@@ -57,6 +57,7 @@ export default class Player extends EngineObject3D {
     this.cutBoost = 0
     this.jumpBuffer = 0
     this.fastFalling = false
+    this.stompGrace = 0
     this.stridePhase = 0
     this.landDip = 0
 
@@ -223,10 +224,12 @@ export default class Player extends EngineObject3D {
       this.fastFalling = true;
       v.y = -this.maxFall * 1.45;
       this.scale3D = vec3(.82, 1.26, .9);
+      config.sfx?.play('fastFall');
     }
 
-    // Decay turn burst & landing camera dip
+    // Decay turn burst, stomp grace & landing camera dip
     this.cutBoost = Math.max(0, this.cutBoost - timeDelta * 8);
+    this.stompGrace = Math.max(0, this.stompGrace - timeDelta);
     this.landDip = Math.max(0, this.landDip - timeDelta * 4.5);
 
     // Gravity & Velocity Clamping
@@ -272,15 +275,26 @@ export default class Player extends EngineObject3D {
     this.rotation3D.y -= .42 * this.facingDir;
     this.rotation3D.y = clamp(this.rotation3D.y, 0, PI);
 
-    // Landing squash, dust & camera thump
+    // Landing squash, dust, slam shockwave stomp & camera thump
     if (isGrounded && !this.wasGrounded) {
       if (this.fastFalling) {
         this.scale3D = vec3(1.42, .62, 1.2);
         dust(this.pos3D.add(vec3(-.5, -.4, 0)));
         dust(this.pos3D.add(vec3(.5, -.4, 0)));
-        config.sfx.play('bounce');
+        config.sfx.play('slam');
         state.shake = .45;
         this.landDip = .45;
+        this.stompGrace = .12;
+
+        // Slam shockwave opens nearby crates and squashes nearby ground enemies
+        for (const o of engineObjects) {
+          if (o.destroyed || !o.stompable) continue;
+          const dx = Math.abs(o.pos3D.x - this.pos3D.x);
+          const dz = Math.abs(o.pos3D.z - this.pos3D.z);
+          if (dx <= 3.6 && dz <= 4.5) {
+            o.stompBy(this);
+          }
+        }
       } else {
         this.scale3D = vec3(1.24, .76, 1.08);
         dust(this.pos3D);
@@ -301,11 +315,6 @@ export default class Player extends EngineObject3D {
       lerp(this.scale3D.z, 1, .18)
     );
 
-    // Heel dust puffs when sprinting hard on high combos
-    if (isGrounded && this.facingDir !== 0 && !config.lowQuality && (state.multiplier >= 3 || this.cutBoost > .5) && rand() > .88) {
-      dust(vec3(this.pos3D.x, this.pos3D.y - .45, this.pos3D.z + .2));
-    }
-
     // Shooting Logic (Fires on Jump OR Direction Change)
     if (this.gun && actionTriggered && time - this.lastShot > this.fireDelay) {
       this.lastShot = time;
@@ -314,6 +323,17 @@ export default class Player extends EngineObject3D {
 
     this.lastV = this.velocity3D
     this.wasGrounded = isGrounded
+  }
+
+  onStomp() {
+    this.stompGrace = .15;
+    if (this.fastFalling) {
+      this.fastFalling = false;
+      this.velocity3D.y = .17;
+      this.jumpsLeft = Math.max(1, this.jumpsLeft || 0);
+      this.scale3D = vec3(1.3, .72, 1.1);
+      state.shake = .35;
+    }
   }
 
   render() {
