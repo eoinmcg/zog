@@ -121,8 +121,9 @@ export default class Baddie extends EngineObject3D {
     }
 
     if (this.health <= 0) {
+      const hitPos = this.pos3D.copy();
       this.destroy(o);
-      boom(o.pos3D.add(vec3(0, 0, 3)));
+      boom(hitPos);
       addCombo(2);
       addScore(this.value);
     } else {

@@ -6,7 +6,6 @@ const createState = () => ({
   mute: false,
   score: 0,
   coins: 0,
-  runCoinsCollected: 0,
   combo: 0,
   multiplier: 1,
   comboTimer: 0,

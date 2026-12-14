@@ -26,6 +26,7 @@ const HILL_PROFILES = {
   tunnel:    { style: 'flat',    startX: 15, rampW: 18, amp: 0,  freq: 1 }, // stays flat inside tunnel walls
   desert:    { style: 'mesa',    startX: 15, rampW: 16, amp: 15, freq: 1 }, // stepped Mars canyon mesas
   night:     { style: 'jagged',  startX: 15, rampW: 16, amp: 14, freq: 1 }, // sharp haunted mountain crags
+  swamp:     { style: 'rolling', startX: 15, rampW: 16, amp: 12, freq: 2 }, // mossy bioluminescent swamp mounds
   spaceport: { style: 'berms',   startX: 22, rampW: 18, amp: 5,  freq: 1 }, // sleek terraced runway berms
 };
 
@@ -215,6 +216,27 @@ function drawOuterTexture(theme) {
       ctx.strokeStyle = 'rgba(180,120,240,0.16)';
       ctx.lineWidth = 2;
       ctx.strokeRect(1, 1, s - 2, s - 2);
+    } else if (theme === 'swamp') {
+      // Bioluminescent lavender-marsh ground (light enough for dark totems & crates to pop)
+      ctx.fillStyle = '#745c9c';
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#866db0';
+      ctx.fillRect(0, 0, half, half);
+      ctx.fillRect(half, half, half, half);
+      // Glowing cyan & magenta fungal moss spots
+      for (let i = 0; i < 32; i++) {
+        const x = hash(i * 5 + 3) * s;
+        const y = hash(i * 9 + 17) * s;
+        const r = 2 + hash(i * 7) * 4.5;
+        ctx.fillStyle = i % 3 === 0
+          ? 'rgba(255,130,235,0.24)'
+          : i % 3 === 1
+            ? 'rgba(100,255,225,0.22)'
+            : 'rgba(150,255,120,0.18)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       // Spaceport dark tarmac with subtle grid seams
       ctx.fillStyle = '#2d2838';
@@ -307,6 +329,21 @@ function drawTrackTexture(theme) {
       ctx.fillStyle = '#1a1022';
       ctx.fillRect(railW + 2, 0, 3, s);
       ctx.fillRect(s - railW - 5, 0, 3, s);
+    } else if (theme === 'swamp') {
+      // Lighter violet-moss trail with glowing fungal edge rails
+      ctx.fillStyle = '#69538f';
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#7b64a3';
+      ctx.fillRect(0, 0, s, s / 2);
+      // Glowing magenta/cyan lane edge rails
+      ctx.fillStyle = '#ff66e5';
+      ctx.fillRect(2, 0, railW, s);
+      ctx.fillRect(s - railW - 2, 0, railW, s);
+      ctx.fillStyle = '#4ff0ff';
+      for (let y = 16; y < s; y += 48) {
+        ctx.fillRect(2, y, railW, 12);
+        ctx.fillRect(s - railW - 2, y, railW, 12);
+      }
     } else {
       // Spaceport tarmac runway with neon edge lights
       ctx.fillStyle = '#231f2e';

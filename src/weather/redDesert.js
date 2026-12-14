@@ -104,30 +104,30 @@ export default
 
     sky:
     {
-      top: hsl(.98, .7, .3),      // deep crimson
-      horizon: hsl(.07, .95, .58),    // glowing orange (fog takes this color too)
-      bottom: hsl(.03, .6, .32),
-      ambient: 1.8,                   // top is dark, so ambient needs to be high
+      top: hsl(.97, .65, .16),      // deep dusk crimson
+      horizon: hsl(.05, .82, .38),  // rich burnt sunset orange
+      bottom: hsl(.02, .55, .18),
+      ambient: .85,
     },
 
-    fog: { start: 40, end: 380 },
+    fog: { start: 90, end: 420 },
 
     sun:
     {
       direction: vec3(-.3, .12, -1),  // low, ahead, to the left
-      color: hsl(.08, .7, .9),
+      color: hsl(.07, .6, .65),
       pos: [-68, 27, -228],           // match `direction`
-      glow: { size: 220, color: rgb(1, .5, .15, .85) },
-      disc: { size: 38, color: rgb(1, .95, .7, 1), inner: '#fff6c8', outer: '#ffb040' },
+      glow: { size: 170, color: rgb(.9, .4, .12, .5) },
+      disc: { size: 34, color: rgb(1, .88, .6, .9), inner: '#ffe5a8', outer: '#e07828' },
       flare: {
-        size: 1.1, count: 7, intensity: .55, saturation: .3, color: hsl(.08, .8, .85),
+        size: 1.0, count: 7, intensity: .3, saturation: .3, color: hsl(.08, .7, .75),
         shapes: ['ring', 'disc', 'glow', 'hex'], seed: 3
       },
     },
 
     lights:
       [
-        { from: vec3(-.25, .25, 1), color: hsl(.6, .4, .65), intensity: .8 },
+        { from: vec3(-.25, .25, 1), color: hsl(.6, .35, .55), intensity: .45 },
       ],
 
     sprites:
@@ -135,25 +135,23 @@ export default
         // a pale ghost of a moon, high in the dusk
         {
           paint: painters.moon('#ffffff', '#e8c8b0'), texWidth: 64, texHeight: 64,
-          pos: [70, 92, -240], size: [14, 14], tint: [1, .9, .85, .8]
+          pos: [70, 92, -240], size: [14, 14], tint: [.85, .75, .7, .7]
         },
       ],
 
-    // Far to near: haze, far mesas, near mesas, dunes, then clouds and dust
+    // Far to near: haze, far mesas, near mesas, clouds and dust
     layers:
       [
         // low hazy dust along the horizon, drifting
-        { paint: painters.clouds('rgba(255,170,90,', 30), texWidth: 1024, texHeight: 256, z: -245, y: 20, w: 420, h: 90, scroll: 6, tint: [1, 1, 1, .6] },
+        { paint: painters.clouds('rgba(210,120,65,', 30), texWidth: 1024, texHeight: 256, z: -245, y: 24, w: 420, h: 90, scroll: 6, tint: [.8, .7, .7, .45] },
         // far buttes, dimmed so they sit in the haze
-        { paint: mesas, texWidth: 1024, texHeight: 256, z: -235, y: 30, w: 360, h: 90, scroll: 0, tint: [.85, .7, .75, 1] },
+        { paint: mesas, texWidth: 1024, texHeight: 256, z: -235, y: 34, w: 360, h: 90, scroll: 0, tint: [.7, .55, .6, 1] },
         // near buttes
-        { paint: mesas, texWidth: 1024, texHeight: 256, z: -170, y: 23, w: 240, h: 60, scroll: 0, tint: [1, .9, .9, 1] },
-        // rolling dunes in front
-        { paint: dunes, texWidth: 1024, texHeight: 256, z: -130, y: 8, w: 200, h: 50, scroll: 0, tint: [1, 1, 1, 1] },
-        // thin high clouds, lit orange
-        { paint: painters.clouds('rgba(255,190,140,', 30), texWidth: 1024, texHeight: 256, z: -200, y: 75, w: 420, h: 105, scroll: 3, tint: [1, 1, 1, .5] },
+        { paint: mesas, texWidth: 1024, texHeight: 256, z: -175, y: 24, w: 240, h: 60, scroll: 0, tint: [.8, .68, .68, 1] },
+        // thin high clouds, lit warm dusk orange
+        { paint: painters.clouds('rgba(220,130,85,', 30), texWidth: 1024, texHeight: 256, z: -200, y: 75, w: 420, h: 105, scroll: 3, tint: [.85, .75, .75, .4] },
         // dark red dust clouds streaming past faster
-        { paint: painters.clouds('rgba(160,60,40,', 26), texWidth: 1024, texHeight: 256, z: -120, y: 58, w: 300, h: 75, scroll: 14, tint: [1, 1, 1, .5] },
+        { paint: painters.clouds('rgba(130,45,30,', 26), texWidth: 1024, texHeight: 256, z: -120, y: 58, w: 300, h: 75, scroll: 14, tint: [.85, .75, .75, .45] },
       ],
 
     // Blowing sand: the same particle emitter as rain, turned sideways.

@@ -17,7 +17,7 @@ import Grass from "../sprites/grass";
 import Ground, { getGroundConfig } from "../sprites/ground";
 import config from './config';
 import state from './state';
-import { alienChunks, tunnelChunks, nightChunks } from './chunks';
+import { alienChunks, tunnelChunks, nightChunks, swampChunks } from './chunks';
 
 const bgs = [
   alienGreen,
@@ -139,6 +139,39 @@ export default [
       col: 'white',
       tile: 31,
       shape: 'spike'
+    }
+  },
+  {
+    title: 'SHROOM SWAMP',
+    speed: .86,
+    distance: 55,
+    weather: bgs[3],
+    music: 7,
+    groundCol: new Color(.68, .54, .82),
+    totemCol: 'grass',
+    totemHeadCol: 'white',
+    totemGlow: true,
+    batGlow: true,
+    crateGlow: true,
+    setUp() { makeGround(this.groundCol, 'swamp') },
+    chunks: swampChunks,
+    phases: [
+      { start: 0, end: 95, types: ['totem'], freq: [.5, 1] },
+      { start: 10, end: 90, types: ['seeker'], freq: [1.5, 3] },
+      { start: 15, end: 90, types: ['bat', 'skull'], freq: [1.5, 3] },
+      { start: 10, end: 95, types: ['coins'], freq: [5, 7] },
+      { start: 25, end: 90, types: ['crate'], freq: [3, 5] },
+    ],
+    ground: {
+      laneBorders: false,
+      perLevelThemes: true,
+      hillStyle: 'rolling',
+      hillAmp: 14,
+    },
+    obstacles: {
+      col: 'grass',
+      tile: 31,
+      glow: true,
     }
   },
   {

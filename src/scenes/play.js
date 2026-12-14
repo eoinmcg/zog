@@ -114,6 +114,8 @@ export default class Play extends Scene {
     state.level.completed = 0
     state.level.isFinished = false
     state.level.exitReached = false
+    state.level.bossDefeated = false
+    state.level.ufoBoarded = false
     this.portalCameraTarget = undefined;
     this.cameraLookTarget = undefined;
     playMusic(state.level.music);
@@ -168,7 +170,10 @@ export default class Play extends Scene {
     config.weather?.update();
 
     if (state.level?.ufo) {
-      state.level.ufo.rotation3D.z += 0.01
+      state.level.ufo.rotation3D.z += state.level.ufoBoarded ? 0.08 : 0.01;
+      if (state.level.ufoBoarded) {
+        state.level.ufo.pos3D.y += .08;
+      }
     }
 
     if (state.score > state.hiScore) {
@@ -258,6 +263,17 @@ export default class Play extends Scene {
 
       targetPos = vec3(pos.x, pos.y + 2, pos.z + 20);
       targetLookAt = pos.copy();
+    } else if (state.level.bossDefeated && state.level.ufo) {
+      const ufo = state.level.ufo.pos3D;
+      const p = state.player;
+      const chaseZ = p && !p.hidden
+        ? Math.max(ufo.z + 24, p.pos3D.z + 13)
+        : ufo.z + 24;
+      const chaseX = p && !p.hidden
+        ? lerp(p.pos3D.x, ufo.x, .35)
+        : ufo.x;
+      targetPos = vec3(chaseX, 4.5, chaseZ);
+      targetLookAt = vec3(ufo.x, ufo.y + 1, ufo.z);
     }
     else if (state.player) {
       // Dynamic runner tracking with look-ahead, turn banking, landing dip & speed FOV

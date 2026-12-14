@@ -89,6 +89,11 @@ export default class Player extends EngineObject3D {
       return;
     }
 
+    if (this.runToUfo) {
+      this.updateRunToUfo();
+      return;
+    }
+
     if (this.recover > 0) {
       this.recover = Math.max(0, this.recover - timeDelta)
 
@@ -355,19 +360,19 @@ export default class Player extends EngineObject3D {
       if (o.name === 'obstacle') {
         const isHorizontalBar = Math.abs(o.rotation3D.z) < .2;
         if (isHorizontalBar) {
-          const halfW = (o.scale3D?.x || 6) * .5 + .6;
-          isClose = dx <= halfW && py <= 2.7;
+          const halfW = (o.scale3D?.x || 6) * .5 + .4;
+          isClose = dx <= halfW && py <= 2.1;
         } else {
-          isClose = dx <= 3.0;
+          isClose = dx <= 2.1;
         }
       } else if (o.type === 'totem') {
-        isClose = dx <= 2.7 && py < 4.5;
+        isClose = dx <= 1.9 && py < 4.2;
       } else {
-        isClose = dx <= 2.8 && dy <= 2.2;
+        isClose = dx <= 2.1 && dy <= 1.6;
       }
 
       if (isClose) {
-        this.grazeCooldown = .65;
+        this.grazeCooldown = 1.5;
         addCombo(1);
         const bonus = addScore(50);
         config.sfx?.play('graze');
@@ -384,6 +389,54 @@ export default class Player extends EngineObject3D {
         });
         return;
       }
+    }
+  }
+
+  updateRunToUfo() {
+    const ufo = state.level?.ufo;
+    if (!ufo) return;
+
+    this.setFlashColor(config.palette.white.col);
+    this.recover = 0;
+
+    // Settle onto ground and sprint straight toward the UFO
+    const v = this.velocity3D;
+    v.y = clamp(v.y - this.gravity, -this.maxFall, this.maxRise);
+    this.pos3D.y = clamp(this.pos3D.y, this.floorY, 10);
+    const isGrounded = this.pos3D.y <= this.floorY + .01;
+    if (isGrounded) v.y = 0;
+
+    this.pos3D.x = lerp(this.pos3D.x, ufo.pos3D.x, .06);
+    v.x = 0;
+    v.z = -.58;
+
+    // Keep extruded side profile facing cleanly (0 or PI) instead of edge-on PI/2
+    const faceY = ufo.pos3D.x >= this.pos3D.x ? 0 : PI;
+    this.rotation3D.y = lerp(this.rotation3D.y, faceY, .2);
+    this.rotation3D.z = lerp(this.rotation3D.z, .18, .2);
+
+    this.stridePhase += timeDelta * 26;
+    const frame = isGrounded ? (Math.floor(this.stridePhase) % this.frames.length) : 0;
+    this.frame = frame;
+    this.mesh = this.frames[frame];
+
+    const bounce = isGrounded ? Math.abs(Math.sin(this.stridePhase * PI * .5)) * .07 : 0;
+    this.scale3D = vec3(
+      lerp(this.scale3D.x, 1 - bounce * .5, .2),
+      lerp(this.scale3D.y, 1 + bounce, .2),
+      lerp(this.scale3D.z, 1, .2)
+    );
+
+    if (isGrounded && rand() > .82) {
+      dust(vec3(this.pos3D.x, this.pos3D.y - .45, this.pos3D.z + .4));
+    }
+
+    // Board the UFO once she reaches it
+    if (this.pos3D.z <= ufo.pos3D.z + 6) {
+      state.level.ufoBoarded = true;
+      spark(this.pos3D.copy());
+      config.sfx?.play('teleport');
+      this.hide();
     }
   }
 
@@ -466,7 +519,7 @@ export default class Player extends EngineObject3D {
   }
 
   loseLive(o) {
-    if (this.recover > 0 || state.level?.exitReached) return
+    if (this.recover > 0 || state.level?.exitReached || state.level?.bossDefeated) return
 
     resetCombo();
     state.lives -= 1

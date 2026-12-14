@@ -88,15 +88,17 @@ export default class Help extends Scene {
   renderPost() {
     drawText('Controls:', vec2(-.2, 9.8), 3, YELLOW, 0, RED, 'center', config.font);
     drawText('Controls:', vec2(0, 10), 3, RED, 0, RED, 'center', config.font);
-    const pos = 'left'
 
     if (isTouchDevice) {
-      drawText('Swipe Left/Right - Move', vec2(-8, 6), 1.5, WHITE, 0, BLACK, pos)
-      drawText('Swipe Up - Jump', vec2(-8, 4), 1.5, WHITE, 0, BLACK, pos)
+      drawText('Swipe Left / Right  -  Move', vec2(0, 6.4), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Swipe Up  -  Jump / Jetpack', vec2(0, 4.6), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Swipe Down (air)  -  Stomp Slam!', vec2(0, 2.8), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Move or jump to fire RayGun', vec2(0, .9), 1.05, YELLOW, 0, BLACK, 'center')
     } else {
-      drawText('[x]  ZigZag', vec2(-8, 6), 1.5, WHITE, 0, BLACK, pos)
-      drawText('[z]  Jump', vec2(-8, 4), 1.5, WHITE, 0, BLACK, pos)
-      drawText('Or use a gamepad', vec2(-8, 2), 1.5, WHITE, 0, BLACK, pos)
+      drawText('Left / Right / [X]  -  Move', vec2(0, 6.4), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Up / [W] / [Z] / Space  -  Jump', vec2(0, 4.6), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Down / [S] (air)  -  Stomp Slam!', vec2(0, 2.8), 1.25, WHITE, 0, BLACK, 'center')
+      drawText('Gamepad supported  |  [P] Pause', vec2(0, .9), 1.05, YELLOW, 0, BLACK, 'center')
     }
 
     drawText('Credits', vec2(-.1, -2.1), 2, BLACK, 0, RED, 'center', config.font);

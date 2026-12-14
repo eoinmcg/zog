@@ -228,30 +228,42 @@ export default
         // pink and violet cloud banks
         { paint: painters.clouds('rgba(255,120,230,', 30), texWidth: 1024, texHeight: 256, z: -230, y: 62, w: 420, h: 105, scroll: 3, tint: [1, 1, 1, .5] },
 
-        // far mushrooms: huge, dim, blue and violet
+        // far mushrooms: huge, dim, blue and violet along the distant horizon
         {
           paint: mushroomField({ sizes: [40, 90], heights: [60, 150], hues: [270, 300, 240], glows: [200, 320, 180] }),
-          texWidth: 1024, texHeight: 256, z: -240, y: 38, w: 360, h: 90, scroll: 0, tint: [.7, .6, .85, 1]
+          texWidth: 1024, texHeight: 256, z: -245, y: 44, w: 360, h: 90, scroll: 0, tint: [.7, .6, .85, 1]
         },
 
-        // middle mushrooms: bright magenta, cyan, orange and lime
-        {
-          paint: mushroomField({ sizes: [28, 70], heights: [40, 110], hues: [310, 185, 25, 95], glows: [330, 170, 45, 120] }),
-          texWidth: 1024, texHeight: 256, z: -170, y: 26, w: 250, h: 62, scroll: 0, tint: [1, 1, 1, 1]
-        },
+        // middle & near mushroom billboard layers removed so they don't protrude through the mid-distance road
+        // {
+        //   paint: mushroomField({ sizes: [28, 70], heights: [40, 110], hues: [310, 185, 25, 95], glows: [330, 170, 45, 120] }),
+        //   texWidth: 1024, texHeight: 256, z: -170, y: 26, w: 250, h: 62, scroll: 0, tint: [1, 1, 1, 1]
+        // },
 
         { paint: painters.clouds('rgba(90,40,170,', 28), texWidth: 1024, texHeight: 256, z: -145, y: 58, w: 300, h: 75, scroll: 8, tint: [1, 1, 1, .5] },
 
-        // near mushrooms: small and glowing, right at the edge of the world
-        {
-          paint: mushroomField({ sizes: [14, 38], heights: [20, 60], hues: [320, 175, 50, 270], glows: [340, 160, 60, 290], gap: [4, 30] }),
-          texWidth: 1024, texHeight: 256, z: -125, y: 12, w: 190, h: 48, scroll: 0, tint: [1, 1, 1, 1]
-        },
+        // {
+        //   paint: mushroomField({ sizes: [14, 38], heights: [20, 60], hues: [320, 175, 50, 270], glows: [340, 160, 60, 290], gap: [4, 30] }),
+        //   texWidth: 1024, texHeight: 256, z: -125, y: 12, w: 190, h: 48, scroll: 0, tint: [1, 1, 1, 1]
+        // },
       ],
 
-    // Not rain: glowing spores drifting up. Drawn on the screen itself, so the camera
-    // cannot slide them sideways. (For spores in the 3D world, use a `rain` block.)
-    rain: null,
+    // Rising glowing spores drifting up through the swamp air
+    rain:
+    {
+      position: vec3(0, .3, -15),
+      area: vec3(44, 0, 54),          // flat sheet near swamp floor
+      rate: 28,
+      lifetime: 5.5,
+      speed: .025,
+      size: [.18, .03],
+      colorStart: [rgb(.55, 1, .95, .65), rgb(1, .55, .95, .65)],
+      colorEnd: [rgb(.55, 1, .95, 0), rgb(1, .55, .95, 0)],
+      rotation: vec3(0, 0, 0),        // emitter "up" = world up
+      cone: .55,
+      additive: true,
+      streak: 0,                      // plain glowing spore orbs
+    },
     screenRain:
     {
       rate: 45,

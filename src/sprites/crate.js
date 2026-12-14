@@ -25,6 +25,9 @@ export default class Crate extends Baddie {
     this.pos3D.y = .9;
     this.contains = contains
     this.stompable = true;
+    if (state.level?.crateGlow) {
+      this.emissive = 1;
+    }
   }
 
   update() {

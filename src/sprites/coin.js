@@ -54,7 +54,6 @@ export default class Coin extends EngineObject3D {
     addScore(50);
     state.coins += 1
     state.levelCoinsCollected += 1 // per level
-    state.runCoinsCollected = (state.runCoinsCollected || 0) + 1
 
     if (this.trail) {
       this.trail.collected += 1;
@@ -66,7 +65,6 @@ export default class Coin extends EngineObject3D {
         addScore(200);
         state.coins += 2;
         state.levelCoinsCollected += 2;
-        state.runCoinsCollected = (state.runCoinsCollected || 0) + 2;
         config.sfx.play('score', false, 1, 1.15, 0);
         new Alert({
           text: 'CLEAN SWEEP! +2C',
@@ -84,7 +82,7 @@ export default class Coin extends EngineObject3D {
       config.sfx.play('alert')
     }
 
-    if (state.runCoinsCollected >= 150) {
+    if (state.levelCoinsCollected >= 150) {
       config.medalByKey.bling.unlock();
     }
   }

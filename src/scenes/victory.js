@@ -161,7 +161,7 @@ export default class Victory extends Scene {
       this.swampStage = 2;
       config.sfx.play('score');
       buy(vec3(-1.1, 1.5, .6));
-      this.setCaption('PHEW! BACK IN TIME FOR SWAMP CABBAGE!');
+      this.setCaption('WOAW! JUST IN TIME FOR SWAMP CABBAGE!');
     });
 
     state.events.add(5.6, () => {

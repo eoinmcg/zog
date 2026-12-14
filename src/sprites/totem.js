@@ -17,7 +17,8 @@ export default class Totem extends EngineObject3D {
     pos = pos || vec3(rand(-12, 12), 2, -100);
     totemBoxMesh ||= buildBox(vec3(1, 7, 1));
     const texture = tile(31, config.tileSize)
-    const col = config.palette.plum.col;
+    const colKey = state.level?.totemCol || 'plum';
+    const col = config.palette[colKey]?.col || config.palette.plum.col;
 
     super(pos, totemBoxMesh, texture, col)
 
@@ -33,6 +34,13 @@ export default class Totem extends EngineObject3D {
     totemMaskMesh ||= buildExtrude(tile(53, config.tileSize), vec2(1.4), .1);
     this.masks = [totemMaskMesh];
     this.head = this.addChild(new EngineObject3D(vec3(-.05, 3.05, .5), this.masks[0]))
+    if (state.level?.totemHeadCol && config.palette[state.level.totemHeadCol]) {
+      this.head.color = config.palette[state.level.totemHeadCol].col;
+    }
+    if (state.level?.totemGlow) {
+      this.emissive = 1;
+      this.head.emissive = 1;
+    }
     this.setCollision(true, true);
 
     this.targetY = .5;

@@ -1,5 +1,5 @@
 import {
-  EngineObject3D, Mesh, buildBox, buildCone, buildExtrude, buildMatrix,
+  EngineObject3D, Mesh, buildBox, buildCone, buildCylinder, buildExtrude, buildMatrix,
   render3D, tile, vec2, vec3, hsl, WHITE, PI, rand, randSign,
 } from 'littlejsengine';
 
@@ -72,6 +72,26 @@ function buildThemeProps(theme) {
     stone.combine(box, buildMatrix(vec3(.65, .45, .2), vec3(0, .4, -.18), vec3(.55, .9, .45)), hsl(.76, .2, .28));
 
     return [monolith, stone];
+  }
+
+  if (theme === 'swamp') {
+    const cyl6 = buildCylinder(1, 1, 6, false);
+
+    // Variant 0: Giant glowing magenta toadstool + companion shroom
+    const shroomA = new Mesh();
+    shroomA.combine(cyl6, buildMatrix(vec3(0, .9, 0), vec3(0, 0, .06), vec3(.42, 1.8, .42)), hsl(.82, .25, .82));
+    shroomA.combine(cone6, buildMatrix(vec3(.08, 2.0, 0), vec3(0, 0, .06), vec3(2.2, 1.0, 2.2)), hsl(.88, .92, .56));
+    shroomA.combine(cyl6, buildMatrix(vec3(.95, .45, .3), vec3(0, 0, -.14), vec3(.25, .9, .25)), hsl(.82, .25, .8));
+    shroomA.combine(cone6, buildMatrix(vec3(1.05, 1.0, .3), vec3(0, 0, -.14), vec3(1.2, .55, 1.2)), hsl(.5, .95, .58));
+
+    // Variant 1: Tall cyan bioluminescent mushroom + lime sprout
+    const shroomB = new Mesh();
+    shroomB.combine(cyl6, buildMatrix(vec3(0, 1.15, 0), vec3(0, 0, -.08), vec3(.38, 2.3, .38)), hsl(.52, .25, .84));
+    shroomB.combine(cone6, buildMatrix(vec3(-.1, 2.45, 0), vec3(0, 0, -.08), vec3(1.9, 1.1, 1.9)), hsl(.5, .95, .54));
+    shroomB.combine(cyl6, buildMatrix(vec3(-.85, .4, -.25), vec3(0, 0, .16), vec3(.22, .8, .22)), hsl(.3, .3, .8));
+    shroomB.combine(cone6, buildMatrix(vec3(-.95, .9, -.25), vec3(0, 0, .16), vec3(1.1, .55, 1.1)), hsl(.28, .92, .54));
+
+    return [shroomA, shroomB];
   }
 
   // Spaceport: sleek runway beacon pylons

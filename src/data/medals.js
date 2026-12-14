@@ -20,7 +20,7 @@ export default {
   bling: {
     id: 2,
     name: 'Bling!',
-    desc: 'Collect 150 coins in a single run',
+    desc: 'Collect 150 coins on a single level',
     icon: '🪙',
     // src: 'medals/bling.png',
     ng: 94121,

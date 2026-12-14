@@ -35,7 +35,7 @@ export default class Boss extends EngineObject3D {
     this.name = 'enemy';
     this.type = 'boss';
     // Billboard width/height in world units; Z is used for collision only.
-    // this.size3D = vec3(5, 5, 2);
+    this.size3D = vec3(4.2, 4.6, 3.2);
     this.animTick = 0;
     this.currentFrame = -1;
     this.upright = true;
@@ -215,6 +215,21 @@ export default class Boss extends EngineObject3D {
 
   updateAttack() {
     if (this.attack === 'rush') {
+      // Dip down so the HoverDisc (bottom at y - 3.3) skims cleanly just above ground level
+      this.pos3D.y += (3.55 - this.pos3D.y) * .12;
+
+      // Swept rush hit check prevents Z-tunneling at 2.1 units/frame
+      const player = state.player;
+      if (player && !player.destroyed && !player.hidden) {
+        const prevZ = this.pos3D.z - this.velocity3D.z;
+        const crossedZ = this.pos3D.z >= -1.8 && prevZ <= 1.8;
+        const hitX = Math.abs(player.pos3D.x - this.pos3D.x) <= 2.6;
+        const hitY = player.pos3D.y <= this.pos3D.y + 2.4;
+        if (crossedZ && hitX && hitY) {
+          player.loseLive(this);
+        }
+      }
+
       if (this.pos3D.z >= RUSH_END_Z || this.phaseTimer <= 0) {
         this.pos3D.z = Math.min(this.pos3D.z, RUSH_END_Z);
         this.velocity3D = vec3(0, 0, -1.5);
@@ -297,10 +312,17 @@ export default class Boss extends EngineObject3D {
   die() {
     if (this.dead) return;
     this.dead = true;
+    state.level.bossDefeated = true;
+    state.level.ufoBoarded = false;
     this.destroy();
 
     stopMusic()
-    state.events.add(3, () => {
+    state.events.add(.5, () => {
+      if (state.player && !state.player.destroyed) {
+        state.player.runToUfo = true;
+      }
+    });
+    state.events.add(3.8, () => {
       config.sceneManager.changeScene('Victory');
     })
     state.shake = 3;

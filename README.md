@@ -20,13 +20,14 @@ By [@eoinmcg](https://twitter.com/eoinmcg)
 ----
 
 Controls:
-- **X** zigzag
-- **Z** Jump
-- or use a gamepad
-- Touch devices: Tap left or right
-- [M] mutes music & sfx
-- [P] pause
-- [F] fullscreen
+- **Left / Right / X** — Move / ZigZag (fires RayGun when armed)
+- **Up / W / Z / Space** — Jump / Jetpack
+- **Down / S** (in mid-air) — Stomp Slam (smashes crates & ground baddies!)
+- **Gamepad** supported
+- **Touch devices:** Swipe Left / Right to move, Swipe Up to jump, Swipe Down in mid-air to Stomp Slam
+- **[M]** mute music & sfx
+- **[P]** pause
+- **[F]** fullscreen
 
 -----
 

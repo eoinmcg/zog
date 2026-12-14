@@ -26,9 +26,13 @@ function spawnItem(item, x, z, trails, mirror) {
     case 'totem':
       new Totem(vec3(x, 2, z));
       break;
-    case 'bat':
-      new Bat(vec3(x, item.y ?? 3.6, z));
+    case 'bat': {
+      const formation = item.formation
+        ? { ...item.formation, ampX: (item.formation.ampX ?? 5.5) * mirror }
+        : null;
+      new Bat(vec3(x, item.y ?? 3.6, z), formation);
       break;
+    }
     case 'crate':
       new Crate(vec3(x, .9, z));
       break;

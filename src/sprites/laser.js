@@ -11,6 +11,8 @@ export default class Laser extends EngineObject3D {
     from = from.add(vec3(0, 0, -2))
     super(from, render3D.boxMesh, undefined, hsl(.0, 1, .6)); // shared mesh, tint is the color
     this.scale3D = vec3(.2, .3, 3);   // long along its own z
+    // Generous Z collision depth prevents tunneling at -5 units/frame while keeping the bolt visually slim
+    this.size3D = vec3(4, 3, 2.2);
     this.emissive = 1;                // own color, brighter than lit
     this.addChild(new Light3D(vec3(), 10, RED));
     this.castShadow = this.receiveShadow = false;

@@ -465,3 +465,171 @@ export const nightChunks = [
     ],
   },
 ];
+
+// ============================================================================
+// LEVEL 5: SHROOM SWAMP (Bioluminescent marsh, speed 0.86 -> diag step ~0.58)
+// ============================================================================
+const LOG_BAR = { type: 'obstacle', size: .75, long: 1.0, angle: 0 };
+
+// Synchronized glowing bat wave ribbon (simple formation foreshadowing Space Port squadrons)
+function batRibbon(x = 0, z0 = 0, count = 4, ampX = 5.5, baseY = 2.2, spacingZ = 9) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    out.push({
+      type: 'bat',
+      x,
+      y: baseY,
+      z: z0 - i * spacingZ,
+      formation: {
+        ampX,
+        freqX: 2.1,
+        phase: -i * .45,
+        baseY,
+        bobHeight: .6,
+      },
+    });
+  }
+  return out;
+}
+
+export const swampChunks = [
+  // TIER 1 (0% - 30%): Glowing totem groves, seeker ambush & swamp log jumps
+  {
+    id: 'shroom_grove_opener',
+    tier: 1,
+    jitterX: 1.2,
+    items: [
+      { type: 'totem', x: -4.8, z: 0 },
+      { type: 'totem', x: 4.8, z: -28 },
+      { type: 'seeker', x: -3.5, z: -48 },
+      ...coinRun(2.2, 14, 5, -0.58),
+    ],
+  },
+  {
+    id: 'swamp_log_hop',
+    tier: 1,
+    jitterX: 1.2,
+    items: [
+      { type: 'totem', x: -6.8, z: -14 },
+      { type: 'totem', x: 6.8, z: -14 },
+      { ...LOG_BAR, x: 0, z: -14 },
+      { type: 'crate', x: 0, z: -40 },
+      ...coinArc(0, -4, 5, 0, 1.8, 2.5),
+    ],
+  },
+  {
+    id: 'seeker_pocket',
+    tier: 1,
+    jitterX: 1.2,
+    items: [
+      { type: 'totem', x: -5.5, z: 0 },
+      { type: 'totem', x: 5.5, z: 0 },
+      { type: 'seeker', x: -7.0, z: -24 },
+      { type: 'seeker', x: 7.0, z: -38 },
+      { type: 'crate', x: 0, z: -50 },
+    ],
+  },
+
+  // TIER 2 (30% - 68%): Trippy totem slaloms, bat/skull mixes & double log hurdles
+  {
+    id: 'fungal_slalom',
+    tier: 2,
+    jitterX: 1,
+    items: [
+      { type: 'totem', x: -4.8, z: 0 },
+      { type: 'totem', x: 4.8, z: -26 },
+      { type: 'totem', x: -4.8, z: -52 },
+      { type: 'totem', x: 4.8, z: -78 },
+      { type: 'bat', x: 1.5, y: 3.4, z: -40 },
+      { type: 'seeker', x: -5.5, z: -64 },
+      ...coinRun(2.2, 16, 5, -0.58),
+    ],
+  },
+  {
+    id: 'double_log_run',
+    tier: 2,
+    jitterX: 1,
+    items: [
+      // Two spaced swamp logs with a sneaky seeker waiting between them (stompable!)
+      { ...LOG_BAR, x: 0, z: -14 },
+      { type: 'totem', x: -7.4, z: -14 },
+      { type: 'totem', x: 7.4, z: -14 },
+      { type: 'seeker', x: 3.0, z: -34 },
+      { ...LOG_BAR, x: 0, z: -54 },
+      { type: 'totem', x: -7.4, z: -54 },
+      { type: 'totem', x: 7.4, z: -54 },
+      ...coinArc(0, -4, 5, 0, 1.8, 2.5),
+    ],
+  },
+  {
+    id: 'spore_swarm',
+    tier: 2,
+    jitterX: 1,
+    items: [
+      // Synchronized 4-bat glowing wave formation + ground crates
+      ...batRibbon(0, 0, 4, 6.0, 2.2, 9),
+      { type: 'crate', x: -4.5, z: -38 },
+      { type: 'crate', x: 4.5, z: -48 },
+    ],
+  },
+  {
+    id: 'bat_ribbon_gate',
+    tier: 1,
+    jitterX: 1,
+    items: [
+      // Early clean preview of shiny bats gliding in a simple formation
+      { type: 'totem', x: -7.0, z: 0 },
+      { type: 'totem', x: 7.0, z: 0 },
+      ...batRibbon(0, -10, 4, 4.8, 2.3, 9),
+      ...coinRun(-1.2, 12, 4, 0.58),
+    ],
+  },
+  {
+    id: 'marsh_chute_split',
+    tier: 2,
+    jitterX: 1,
+    items: [
+      { type: 'totem', x: -9.2, z: 0 },
+      { type: 'totem', x: -4.8, z: 0 },
+      { type: 'totem', x: 4.8, z: 0 },
+      { type: 'totem', x: 9.2, z: 0 },
+      { type: 'totem', x: 0, z: -34 },
+      { type: 'skull', x: -4.0, y: 3.6, z: -48 },
+      ...coinRun(0.0, 18, 4, 0.0),
+    ],
+  },
+
+  // TIER 3 (68% - 93%): Climax mushroom swamp gauntlets
+  {
+    id: 'neon_bayou_chicane',
+    tier: 3,
+    jitterX: 0.5,
+    items: [
+      { type: 'totem', x: -9.0, z: 0 },
+      { type: 'totem', x: -0.6, z: 0 },
+      { type: 'totem', x: -4.8, z: -28 },
+      { type: 'totem', x: 3.6, z: -28 },
+      { type: 'totem', x: -0.6, z: -56 },
+      { type: 'totem', x: 7.8, z: -56 },
+      { type: 'seeker', x: 2.0, z: -44 },
+      { type: 'skull', x: 3.6, y: 3.5, z: -70 },
+      ...coinRun(-5.6, 12, 5, 0.58),
+    ],
+  },
+  {
+    id: 'shroom_finale',
+    tier: 3,
+    jitterX: 0.5,
+    items: [
+      // Wide totem gate -> twin seekers + 4-bat formation + final log hurdle & crate
+      { type: 'totem', x: -7.6, z: 0 },
+      { type: 'totem', x: 7.6, z: 0 },
+      ...batRibbon(0, -14, 4, 6.2, 2.2, 8),
+      { type: 'seeker', x: -6.5, z: -38 },
+      { type: 'seeker', x: 6.5, z: -50 },
+      { ...LOG_BAR, x: 0, z: -64 },
+      { type: 'crate', x: 0, z: -80 },
+      ...coinRun(0.0, 16, 5, 0.0),
+    ],
+  },
+];
