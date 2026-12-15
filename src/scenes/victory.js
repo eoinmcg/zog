@@ -10,6 +10,7 @@ import state from '../data/state';
 import { playMusic } from '../helpers/music';
 import Scene from './scene';
 import meteorShower from '../weather/meteorShower';
+import swampDusk from '../weather/swampDusk';
 import Alert from '../sprites/alert';
 import { dust, spark, buy } from '../helpers/particles';
 import { buildSwampBackdrop } from '../helpers/swampScene';
@@ -102,11 +103,8 @@ export default class Victory extends Scene {
     this.zog = null;
     this.ufo = null;
 
-    if (config.weather) {
-      config.weather.destroy();
-      config.weather = undefined;
-    }
     engineObjectsDestroy();
+    this.initWeather(swampDusk);
 
     const swamp = buildSwampBackdrop();
     this.bbqPos = swamp.bbqPos;
@@ -247,6 +245,7 @@ export default class Victory extends Scene {
     }
 
     // Act 2: Swamp homecoming
+    config.weather?.update();
     if (this.canReturn && !this.exiting) {
       const pressed =
         keyWasPressed('Space') ||

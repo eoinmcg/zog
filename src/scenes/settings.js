@@ -10,7 +10,7 @@ import {
 } from 'littlejsengine';
 
 import config from '../data/config';
-import state from '../data/state';
+import state, { DEFAULT_HISCORE } from '../data/state';
 import Scene from "./scene";
 import meteorShower from '../weather/meteorShower';
 
@@ -92,8 +92,8 @@ export default class Settings extends Scene {
 
   renderPost() {
 
-    drawText('SETTINGS', vec2(-.2, 8.8), 3, YELLOW, 0, RED, 'center', config.font);
-    drawText('SETTINGS', vec2(0, 9), 3, RED, 0, RED, 'center', config.font);
+    drawText('SETTINGS', vec2(.15, 8.8), 3, BLACK, 0, BLACK, 'center', config.font);
+    drawText('SETTINGS', vec2(0, 9), 3, config.palette.red.col, 0, BLACK, 'center', config.font);
 
     const font = engineImageFont;
     const gray = config.palette.gray.col;
@@ -131,7 +131,7 @@ export default class Settings extends Scene {
     if (option === 2) {
       try {
         localStorage.clear();
-        state.hiScore = 2000;
+        state.hiScore = DEFAULT_HISCORE;
         if (config.medalByKey) {
           for (const medal of Object.values(config.medalByKey)) {
             medal.unlocked = false;

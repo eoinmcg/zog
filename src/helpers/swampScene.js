@@ -1,26 +1,11 @@
 import {
   EngineObject3D, Light3D, Mesh,
-  buildBox, buildCylinder, buildCone, buildSphere, buildGrid, buildMatrix,
-  render3D, vec2, vec3, hsl, rgb, PI, rand,
+  buildBox, buildCylinder, buildSphere, buildGrid, buildMatrix,
+  render3D, vec2, vec3, hsl, PI, rand,
 } from 'littlejsengine';
 
-let treeMesh;
 let bbqMesh;
 let chairMesh;
-
-function getTreeMesh() {
-  if (treeMesh) return treeMesh;
-  const m = new Mesh();
-  const cyl = buildCylinder(1, 1, 6, false);
-  const cone = buildCone(1, 1, 5, false);
-  m.combine(cone, buildMatrix(vec3(0, .6, 0), vec3(.08, 0, -.12), vec3(1.2, 1.3, 1.1)), hsl(.09, .32, .2));
-  m.combine(cyl, buildMatrix(vec3(.2, 2.0, 0), vec3(.06, 0, -.16), vec3(.45, 3.3, .45)), hsl(.08, .3, .22));
-  m.combine(cone, buildMatrix(vec3(.55, 3.7, .1), vec3(.1, .4, -.18), vec3(3.1, 1.5, 2.7)), hsl(.3, .38, .2));
-  m.combine(cone, buildMatrix(vec3(.2, 4.6, -.2), vec3(-.08, 1.1, .14), vec3(2.1, 1.4, 2.0)), hsl(.33, .42, .24));
-  m.combine(cone, buildMatrix(vec3(-.7, 2.8, .3), vec3(PI, 0, .08), vec3(.4, 1.3, .35)), hsl(.26, .22, .3));
-  m.combine(cone, buildMatrix(vec3(1.4, 2.7, -.2), vec3(PI, 0, -.1), vec3(.35, 1.4, .35)), hsl(.26, .22, .28));
-  return treeMesh = m;
-}
 
 function getBbqMesh() {
   if (bbqMesh) return bbqMesh;
@@ -87,20 +72,12 @@ function getLawnChairMesh() {
 
 export function buildSwampBackdrop() {
   render3D.bloom = false;
-  render3D.setSky(
-    hsl(.62, .35, .14),
-    hsl(.08, .75, .44),
-    hsl(.24, .35, .16),
-    .9
-  );
-  render3D.setFog(20, 85);
 
-  new Light3D(vec3(-5, 7, 9), 36, rgb(1, .82, .62), 1.35);
   const bbqPos = vec3(1.9, .05, .4);
   const grillLight = new Light3D(vec3(1.9, 1.65, .4), 7.5, hsl(.06, 1, .54), 1.6);
 
   // Murky swamp water + lumpy mud bank
-  const water = new EngineObject3D(vec3(0, -.22, -20), buildGrid(vec2(180), 1, hsl(.38, .35, .12)));
+  const water = new EngineObject3D(vec3(0, -.22, -45), buildGrid(vec2(260), 1, hsl(.38, .35, .12)));
   water.castShadow = false;
 
   const mudSpots = [
@@ -112,26 +89,6 @@ export function buildSwampBackdrop() {
   for (const [x, y, z, r, h, c] of mudSpots) {
     const m = new EngineObject3D(vec3(x, y, z), buildCylinder(r, h, 10, false), undefined, c);
     m.castShadow = false;
-  }
-
-  // Dense cypress treeline (25 trees, 1 instanced draw call)
-  const trees = getTreeMesh();
-  const treeSpots = [
-    [-6.0, -3.5, 1.15, .1], [-8.5, -6.5, 1.35, -.09], [-5.2, -7.8, 1.1, .07],
-    [6.2, -4.2, 1.2, -.12], [8.8, -7.2, 1.4, .08], [5.0, -8.5, 1.05, -.06],
-    [-14, -10, 1.5, .1], [-11, -12, 1.4, -.08], [-7.5, -11.5, 1.35, .11],
-    [-4.0, -12.5, 1.25, -.07], [-1.0, -13.5, 1.3, .06], [2.2, -13, 1.25, -.1],
-    [5.5, -12, 1.35, .09], [9.0, -11.5, 1.45, -.08], [12.5, -10.5, 1.5, .12],
-    [15.5, -9.5, 1.4, -.1],
-    [-18, -18, 1.8, -.07], [-13, -19, 1.7, .09], [-8.5, -18, 1.65, -.11],
-    [-4.5, -19.5, 1.6, .08], [0, -20, 1.75, -.06], [4.5, -18.5, 1.65, .1],
-    [9.5, -19.5, 1.7, -.09], [14, -18, 1.8, .07], [19, -17, 1.75, -.1],
-  ];
-  for (const [x, z, s, lean] of treeSpots) {
-    const t = new EngineObject3D(vec3(x, -.18, z), trees);
-    t.scale3D = vec3(s);
-    t.rotation3D = vec3(0, rand(0, PI * 2), lean);
-    t.castShadow = false;
   }
 
   // Steel-gray oil-drum BBQ + prominent glowing ember bed

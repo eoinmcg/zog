@@ -12,9 +12,10 @@ import config from '../data/config';
 import state from '../data/state';
 import { dust, spark, boom } from '../helpers/particles';
 import { buildSwampBackdrop } from '../helpers/swampScene';
+import swampDusk from '../weather/swampDusk';
 import {
   playCricket, playFrog, playSizzle,
-  playUfoTheremin,
+  playUfoTheremin, playWhoosh,
 } from '../helpers/swampAudio';
 
 export default class Intro extends Scene {
@@ -33,6 +34,7 @@ export default class Intro extends Scene {
     this.showPayoffLine = false;
     this.payoffScale = 1.4;
 
+    this.initWeather(swampDusk);
     const swamp = buildSwampBackdrop();
     this.bbqPos = swamp.bbqPos;
     this.grillLight = swamp.grillLight;
@@ -118,7 +120,7 @@ export default class Intro extends Scene {
       this.stage = 4;
       if (this.krok && !this.krok.destroyed) {
         boom(vec3(-1.1, 4.7, .6), 0);
-        config.sfx.play('explosion');
+        playWhoosh();
         this.krok.destroy();
       }
     });
@@ -167,6 +169,7 @@ export default class Intro extends Scene {
   update() {
     super.update();
     this.elapsed += timeDelta;
+    config.weather?.update();
 
     if (this.elapsed > .35) {
       const skipPressed =
@@ -302,8 +305,8 @@ export default class Intro extends Scene {
 
       if (this.showPayoffLine) {
         const pulse = this.payoffScale * (1 + Math.sin(time * 6) * .03);
-        drawText('ESCAPE FROM ZOG!', vec2(.1, -.5), 2.5 * pulse, BLACK, 0, BLACK, 'center', config.font);
-        drawText('ESCAPE FROM ZOG!', vec2(0, -.4), 2.5 * pulse, YELLOW, 0, BLACK, 'center', config.font);
+        drawText("DINNER'S GETTING COLD!", vec2(.1, -.5), 2.1 * pulse, BLACK, 0, BLACK, 'center', config.font);
+        drawText("DINNER'S GETTING COLD!", vec2(0, -.4), 2.1 * pulse, YELLOW, 0, BLACK, 'center', config.font);
       }
     }
 

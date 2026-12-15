@@ -132,34 +132,29 @@ export default class Play extends Scene {
     state.speed = state.level.speed;
 
     if (state.currentLevel === 1) {
-      const mobile = [
-        'Swipe left/right',
-        'Swipe up to jump',
-      ];
+      const hints = isTouchDevice
+        ? [
+            { t: 3,   text: 'Swipe Left / Right',         pos: vec2(-9, -2) },
+            { t: 5,   text: 'Swipe Up to Jump',           pos: vec2(9, -2) },
+            { t: 8.5, text: 'Swipe Down in Air to Stomp', pos: vec2(0, -2) },
+          ]
+        : [
+            { t: 3,   text: 'Left / Right to Move', pos: vec2(-9, -2) },
+            { t: 5,   text: 'Up / Space to Jump',   pos: vec2(9, -2) },
+            { t: 8.5, text: 'Down in Air to Stomp', pos: vec2(0, -2) },
+          ];
 
-      const desktop = [
-      'Arrows to Move',
-      'Space / Z to jump'
-    ];
-
-      state.events.add(3, () => {
-        new Alert({
-          text: isTouchDevice ? mobile[0]: desktop[0],
-          typeSpeed: 500,
-          fontSize: 1.5,
-          yVel: 0,
-          pos: vec2(-10, -2)
-        })
-      })
-      state.events.add(5, () => {
-        new Alert({
-          text: isTouchDevice ?  mobile[1] : desktop[1],
-          typeSpeed: 500,
-          fontSize: 1.5,
-          yVel: 0,
-          pos: vec2(10, -2)
-        })
-      })
+      for (const { t, text, pos } of hints) {
+        state.events.add(t, () => {
+          new Alert({
+            text,
+            typeSpeed: 500,
+            fontSize: 1.35,
+            yVel: 0,
+            pos,
+          });
+        });
+      }
     }
 
   }

@@ -2,6 +2,8 @@ import { TimerSystem } from "../helpers/timer";
 import equipment from "./equipment";
 import { getItem } from "../helpers/store";
 
+export const DEFAULT_HISCORE = 20000;
+
 const createState = () => ({
   mute: false,
   score: 0,
@@ -24,7 +26,7 @@ const createState = () => ({
   hitStop: false,
   newHiscore: false,
   plays: getItem("plays", 0),
-  hiScore: getItem("HiScore", 2000),
+  hiScore: getItem("HiScore", DEFAULT_HISCORE),
   equipment: structuredClone(equipment),
   events: new TimerSystem(),
   fade: 0,

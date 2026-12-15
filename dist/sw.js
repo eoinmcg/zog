@@ -1,4 +1,4 @@
-const cacheName = "escape-from-zog-v-ace07b1";
+const cacheName = "escape-from-zog-v-9d3897f";
 const assets = [
   "./Orbitron-ExtraBold.ttf",
   "./apple-icon-180.png",
@@ -11,15 +11,15 @@ const assets = [
   "./models/ufo.glb",
   "./models/ufoOld.glb",
   "./models/ufo_simple.glb",
-  "./music/CosmicClash.ogg",
-  "./music/DeepSpace.ogg",
-  "./music/GalacticBattle.ogg",
-  "./music/MeteorShower.ogg",
-  "./music/Nebula.ogg",
-  "./music/OrbitalAssault.ogg",
-  "./music/RedDwarf.ogg",
-  "./music/gameOver.ogg",
-  "./music/levelComplete.ogg",
+  "./music/CosmicClash.m4a",
+  "./music/DeepSpace.m4a",
+  "./music/GalacticBattle.m4a",
+  "./music/MeteorShower.m4a",
+  "./music/Nebula.m4a",
+  "./music/OrbitalAssault.m4a",
+  "./music/RedDwarf.m4a",
+  "./music/gameOver.m4a",
+  "./music/levelComplete.m4a",
   "./t.png"
 ];
 

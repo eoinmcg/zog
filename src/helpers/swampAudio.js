@@ -12,6 +12,8 @@ const sounds = {
   banjo: new Sound([.28, 0, 220, .003, .02, .18, 2, 2.2, , , , , , , , .05, , .45, .06]),
   // Classic 1950s sci-fi UFO theremin warble
   theremin: new Sound([.22, 0, 560, .2, .9, .5, 0, 1, 1.6, -.35, , , , , 6.5, , , .75, .1, .22]),
+  // Airy upward suction whoosh as Kroki vanishes into the UFO
+  whoosh: new Sound([.45, .05, 240, .06, .08, .28, 0, 1.2, 14, , , , , .95, , , , .65, .08, , 850]),
   // Bright retro arcade brass/triangle sting (base C4 = 261.63Hz)
   fanfare: new Sound([.34, 0, 261.63, .01, .07, .24, 1, 1.6, , , , , , , , , , .65, .04]),
 };
@@ -60,6 +62,10 @@ export function playBanjoStep(step) {
 
 export function playUfoTheremin(pitch = 1) {
   playSound('theremin', 1, pitch);
+}
+
+export function playWhoosh(pitch = 1) {
+  playSound('whoosh', 1, pitch);
 }
 
 export function scheduleVictorySting() {

@@ -1,18 +1,18 @@
 import {
-  vec3, rand, sin, time, PI, lerp, clamp,
+  vec3, rand, sin, time, timeDelta, PI, lerp, clamp,
 } from 'littlejsengine';
 
 import Baddie from './baddie';
 import config from '../data/config';
 import state from '../data/state';
-import { fire, spark } from '../helpers/particles';
+import { fire } from '../helpers/particles';
 
 export default class Skull extends Baddie {
   constructor(pos) {
     super(pos, {
       animFrames: [28],
       animSpeed: 10,
-      health: 0,
+      health: 2,
       value: 10,
       type: 'skull',
       scale: vec3(2)
@@ -30,10 +30,20 @@ export default class Skull extends Baddie {
     this.homeStrength = this.homing ? .07 : .003;
     this.maxDrift = this.homing ? 12 : 2.5;
     this.startX = this.pos3D.x;
+
+    this.enraged = false;
+    this.hitTimer = 0;
+    this.hitCooldown = .1; // absorbs simultaneous multi-bolt raygun shots, below player fireDelay (.12)
   }
 
   update() {
     super.update();
+
+    if (this.hitTimer > 0) {
+      this.hitTimer = Math.max(0, this.hitTimer - timeDelta);
+    }
+
+    this.velocity3D.z = state.speed * (this.enraged ? 1.25 : 1);
 
     const player = state.player;
     const bob = sin(time * this.bobSpeed + this.bobPhase);
@@ -47,7 +57,7 @@ export default class Skull extends Baddie {
 
           // Dive down cleanly to Kroki's body/laser height so it connects & is shootable
           const diveY = Math.max(this.minY, player.pos3D.y + .15);
-          this.baseY = lerp(this.baseY, diveY, .08);
+          this.baseY = lerp(this.baseY, diveY, this.enraged ? .11 : .08);
         }
         this.pos3D.y = Math.max(this.minY, this.baseY + bob * .25);
       } else {
@@ -66,8 +76,33 @@ export default class Skull extends Baddie {
 
     this.rotation3D.z = bob * .15;
 
-    if (rand() > (config.lowQuality ? .94 : .85)) {
+    const fireThresh = this.enraged
+      ? (config.lowQuality ? .86 : .72)
+      : (config.lowQuality ? .94 : .85);
+    if (rand() > fireThresh) {
       fire(this.pos3D);
+    }
+  }
+
+  collideWithObject(o) {
+    if (this.destroyed || o?.destroyed) return;
+
+    if (o.name === 'laser') {
+      o.destroy(false);
+      if (this.hitTimer > 0) return;
+      this.hitTimer = this.hitCooldown;
+    }
+
+    const prevHealth = this.health;
+    super.collideWithObject(o);
+
+    if (!this.destroyed && this.health < prevHealth && !this.enraged) {
+      this.enraged = true;
+      this.color = config.palette.pink.col;
+      this.emissive = .55;
+      this.homing = true;
+      this.homeStrength = .095;
+      this.velocity3D.z = state.speed * 1.25;
     }
   }
 }

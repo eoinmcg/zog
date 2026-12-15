@@ -146,7 +146,7 @@ export default [
     speed: .86,
     distance: 55,
     weather: bgs[3],
-    music: 7,
+    music: 8,
     groundCol: new Color(.68, .54, .82),
     totemCol: 'grass',
     totemHeadCol: 'white',
@@ -156,9 +156,10 @@ export default [
     setUp() { makeGround(this.groundCol, 'swamp') },
     chunks: swampChunks,
     phases: [
-      { start: 0, end: 95, types: ['totem'], freq: [.5, 1] },
+      { start: 0, end: 95, types: ['obstacle.flat'], freq: [.6, 1.3] },
+      { start: 10, end: 90, types: ['totem'], freq: [2.2, 4] },
       { start: 10, end: 90, types: ['seeker'], freq: [1.5, 3] },
-      { start: 15, end: 90, types: ['bat', 'skull'], freq: [1.5, 3] },
+      { start: 15, end: 90, types: ['bat'], freq: [1.5, 3] },
       { start: 10, end: 95, types: ['coins'], freq: [5, 7] },
       { start: 25, end: 90, types: ['crate'], freq: [3, 5] },
     ],
@@ -172,6 +173,7 @@ export default [
       col: 'grass',
       tile: 31,
       glow: true,
+      pool: true,
     }
   },
   {

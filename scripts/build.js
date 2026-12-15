@@ -13,7 +13,7 @@ async function runBuild() {
   const zipFileName = `${safeTitle}.zip`;
 
   // 2. Remove files specified in the removeFiles array
-  const removeExtensions = ['.xcf'];
+  const removeExtensions = ['.xcf', '.ogg'];
   const removeFiles = ['sffedora.ttf'];
 
   fs.readdirSync(distDir, {

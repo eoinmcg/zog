@@ -7,7 +7,7 @@ import {
 
 import config from '../data/config';
 import state from '../data/state';
-import { boom, spark } from '../helpers/particles';
+import { boom, spark, toxicPoolBubbles } from '../helpers/particles';
 
 let coneMesh;
 let cylinderMesh;
@@ -70,9 +70,19 @@ export default class Obstacle extends EngineObject3D {
       this.emissive = 1;
     }
 
-
-    this.targetY = .5;
-    this.pos3D.y = this.targetY - 5;
+    if (settings?.pool) {
+      this.isPool = true;
+      this.rotation3D.z = 0;
+      this.scale3D = vec3(size * (11.5 * long), size * .58, size * 3.4);
+      this.size3D = vec3(size * .9, 1.15, size * .8);
+      this.castShadow = false;
+      this.targetY = -.12;
+      this.pos3D.y = this.targetY;
+      this.bubbleEmitter = toxicPoolBubbles(this.pos3D, this.scale3D.x, this.scale3D.z);
+    } else {
+      this.targetY = .5;
+      this.pos3D.y = this.targetY - 5;
+    }
   }
 
   update() {
@@ -80,11 +90,23 @@ export default class Obstacle extends EngineObject3D {
     this.velocity3D = vec3(0, 0, state.speed);
     super.update()
 
+    if (this.bubbleEmitter && !this.bubbleEmitter.destroyed) {
+      this.bubbleEmitter.pos3D = this.pos3D.add(vec3(0, this.scale3D.y * .5 + .05, 0));
+    }
+
     this.updateFade()
 
     if (this.pos3D.z > 10) {
       this.destroy()
     }
+  }
+
+  destroy() {
+    if (this.bubbleEmitter && !this.bubbleEmitter.destroyed) {
+      this.bubbleEmitter.destroy(true);
+    }
+    this.bubbleEmitter = null;
+    super.destroy();
   }
 
   updateFade() {

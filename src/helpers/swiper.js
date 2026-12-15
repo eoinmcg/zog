@@ -31,6 +31,17 @@ export default class Swiper {
       this.cancel,
       { passive: false }
     );
+
+    // Block iOS Safari/WKWebView pinch-to-zoom gestures
+    document.addEventListener(
+      'gesturestart',
+      this.preventZoom,
+      { passive: false }
+    );
+  }
+
+  preventZoom = (e) => {
+    if (e.cancelable) e.preventDefault();
   }
 
 
@@ -54,6 +65,7 @@ export default class Swiper {
   }
 
   move = (e) => {
+    if (e.cancelable) e.preventDefault();
     if (this.touchId === null) return;
 
     const t = Array.from(e.changedTouches).find(

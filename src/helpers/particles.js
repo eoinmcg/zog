@@ -1,5 +1,38 @@
-import { ParticleEmitter3D, PI, tile, hsl, rgb, vec3 } from "littlejsengine";
+import { ParticleEmitter3D, PI, tile, hsl, rgb, vec3, createCanvasContext, TextureInfo } from "littlejsengine";
 import config from "../data/config";
+import state from "../data/state";
+
+let bubbleTexture;
+function getBubbleTexture() {
+  if (bubbleTexture) return bubbleTexture;
+  const size = 64;
+  const g = createCanvasContext(size);
+  const c = size / 2;
+  const r = size * .42;
+
+  // Translucent glowing fill
+  const fill = g.createRadialGradient(c - r * .25, c - r * .25, r * .1, c, c, r);
+  fill.addColorStop(0, 'rgba(220, 255, 190, .55)');
+  fill.addColorStop(.65, 'rgba(120, 255, 90, .35)');
+  fill.addColorStop(1, 'rgba(80, 230, 60, .85)');
+  g.fillStyle = fill;
+  g.beginPath();
+  g.arc(c, c, r, 0, PI * 2);
+  g.fill();
+
+  // Crisp bright bubble rim
+  g.strokeStyle = 'rgba(210, 255, 170, .95)';
+  g.lineWidth = 3;
+  g.stroke();
+
+  // Little white specular highlight
+  g.fillStyle = 'rgba(255, 255, 255, .95)';
+  g.beginPath();
+  g.arc(c - r * .34, c - r * .34, r * .2, 0, PI * 2);
+  g.fill();
+
+  return bubbleTexture = new TextureInfo(g.canvas, true, false);
+}
 
 const qRate = (rate) => config.lowQuality ? Math.max(1, rate * .5) : rate;
 
@@ -132,6 +165,26 @@ export function portalParticles(pos) {
   emitter.trailTime = config.lowQuality ? 0 : .1;
 }
 
+
+export function toxicPoolBubbles(pos, width = 9, depth = 2.6) {
+  const emitter = new ParticleEmitter3D(
+    pos.add(vec3(0, .14, 0)),
+    vec3(width * .85, .05, depth * .75), 0, // emitSize, continuous emitTime
+    qRate(24), .2, getBubbleTexture(),      // rate, upward cone, bubble texture
+    hsl(.33, 1, .68, .95), hsl(.25, 1, .72, .9),
+    hsl(.35, 1, .55, 0),   hsl(.22, 1, .6, 0),
+    .72, .24, .68,                          // lifetime, swell from .24 -> .68 as it rises
+    .04, .98, .0018,                        // gentle upward float
+    .22, .4, false                          // fade, randomness, non-additive for crisp rim
+  );
+  emitter.emitFlat = true;
+  emitter.emissive = 1;
+  // Scroll live bubbles in lockstep with the ground so they rise straight out of the pool
+  emitter.particleUpdateCallback = (p) => {
+    p.pos.z += state.speed;
+  };
+  return emitter;
+}
 
 export function bossEntry(pos) {
   new ParticleEmitter3D(

@@ -141,17 +141,16 @@ export default class Player extends EngineObject3D {
 
     const downPressed =
       keyWasPressed('ArrowDown') ||
-      keyWasPressed('KeyS');
+      keyWasPressed('KeyS') ||
+      (isUsingGamepad && gamepadWasPressed(13));
 
     const wantsFastFall =
       !isGrounded && (swipeDir === 'down' || downPressed);
 
     const wantsTurn =
-      (isGrounded && downPressed) ||
       keyWasPressed('KeyX') ||
       (isUsingGamepad && (
         mouseWasPressed(0) ||
-        gamepadWasPressed(13) ||
         gamepadWasPressed(0) ||
         gamepadWasPressed(7)
       ));

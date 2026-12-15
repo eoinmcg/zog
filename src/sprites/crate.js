@@ -32,7 +32,7 @@ export default class Crate extends Baddie {
 
   update() {
     super.update()
-    this.velocity3D = vec3(0, 0, state.speed * 1.1);
+    this.velocity3D = vec3(0, 0, state.speed);
   }
 
   destroy() {
