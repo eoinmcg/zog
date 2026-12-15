@@ -64,11 +64,7 @@ let logoTileCache;
 
 // Paint a crisp Orbitron-ExtraBold arcade title ("ESCAPE FROM" over chunky "ZOG!")
 // aligned pixel-for-pixel from left to right with black 3D extrusion & sunset gradient.
-function getOrbitronLogoTile() {
-  if (logoTileCache) return logoTileCache;
-
-  const w = 1024;
-  const h = 512;
+export function createOrbitronLogoCanvas(w = 1024, h = 512) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -150,8 +146,14 @@ function getOrbitronLogoTile() {
   g.fillStyle = heroGrad;
   g.fillText(heroText, leftX, heroY);
 
+  return canvas;
+}
+
+function getOrbitronLogoTile() {
+  if (logoTileCache) return logoTileCache;
+  const canvas = createOrbitronLogoCanvas();
   const tex = new TextureInfo(canvas, true, false, false);
-  return logoTileCache = new TileInfo(vec2(0, 0), vec2(w, h), tex, 0, 0);
+  return logoTileCache = new TileInfo(vec2(0, 0), vec2(canvas.width, canvas.height), tex, 0, 0);
 }
 
 export default class Splash extends Scene {

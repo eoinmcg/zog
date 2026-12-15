@@ -329,6 +329,10 @@ export default class Play extends Scene {
   }
 
   updatePost() {
+    if (!window.BUILD && keyWasPressed('KeyH')) {
+      config.noHud = !config.noHud;
+    }
+
     if (paused || state.gameOver) {
       this.handleUiInput();
     }
@@ -441,6 +445,7 @@ export default class Play extends Scene {
   }
 
   render() {
+    if (config.noHud) return;
     const font = engineImageFont;
 
     const score = String(this.displayScore ?? state.score).padStart(6, '0');
@@ -543,7 +548,7 @@ export default class Play extends Scene {
 
 
   renderPost() {
-
+    if (config.noHud) return;
     this.renderProgress();
     this.renderPaused();
   }

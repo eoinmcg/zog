@@ -99,6 +99,7 @@ export default class Alert extends EngineObject {
   }
 
   render() {
+    if (config.noHud) return;
     const wave = Math.sin(Date.now() * 0.005);
 
     if (this.blink && !this.typing && wave > 0) {

@@ -137,6 +137,9 @@ if (params.l) {
 if (params.s) {
   config.startScene = params.s.charAt(0).toUpperCase() + params.s.slice(1);
 }
+if (!window.BUILD && params.nohud === '1') {
+  config.noHud = true;
+}
 
 await preloadFont()
 setLoadProgress(10)
