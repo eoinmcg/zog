@@ -65,7 +65,7 @@ async function gameInit() {
       "%c" + `👽️ Greetings, Human!`,
       "font-size: 24px; font-family: monospace; font-weight: bold; color: hotpink;",
     );
-    console.log(`Check the source: https://github.com/eoinmcg/escape-from-zog`);
+    console.log(`Check the source: https://github.com/eoinmcg/zog`);
     console.log(`code & GFX by @eoinmcg`);
     console.log(`made with: https://github.com/KilledByAPixel/LittleJS`);
     console.log(`music: https://davidkbd.itch.io/interstellar-vol2-edm-metal-music-pack `);
