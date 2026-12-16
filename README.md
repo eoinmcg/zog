@@ -11,11 +11,12 @@ By [@eoinmcg](https://twitter.com/eoinmcg)
 
 
 ## Play here
-[LittleJS Game Jam 2026 entry](https://eoinmcg.itch.io/escape-from-zog)
-
-[WaveDash](https://wavedash.com/games/escape-from-zog)
-
 [Latest version](https://eoinmcgrath.com/zog)
+
+[itch.io](https://eoinmcg.itch.io/escape-from-zog)
+
+[NewGrounds](https://www.newgrounds.com/portal/view/1060388)
+
 
 ----
 
@@ -35,9 +36,7 @@ Trapped on a hostile alien planet and the locals aren't friendly.
 
 Blast your way through the weird world of planet Zog.
 
-Momma always said: never run straight when something wants to eat you.
-
-Zig left. Zag right. Dodge incoming nasties. Blast everything that moves. And don't get too comfortable - you're about to change direction again.
+Zig left. Zag right. Dodge incoming nasties.
 
 Zig. Zag. Zap. Survive.
 

@@ -27,7 +27,7 @@ export function addCombo(amount = 1) {
     config.sfx?.play('comboUp', false, 1, .88 + state.multiplier * .09, 0);
   }
   if (state.multiplier >= 5) {
-    config.medalByKey?.combo_king?.unlock();
+    config.medalByKey?.streak_freak?.unlock();
   }
   return leveledUp;
 }

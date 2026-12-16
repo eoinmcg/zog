@@ -59,13 +59,13 @@ export default {
     // ng: add Newgrounds medal ID when created
     wd: 'squad_wiper',
   },
-  combo_king: {
+  streak_freak: {
     id: 7,
-    name: 'Combo King',
+    name: 'Streak Freak',
     desc: 'Reach the maximum 5X combo multiplier!',
     icon: '⚡',
     // ng: add Newgrounds medal ID when created
-    wd: 'combo_king',
+    wd: 'streak_freak',
   },
   untouchable: {
     id: 8,
