@@ -42,6 +42,17 @@ function coinArc(x0, z0, count = 5, stepX = 0, baseY = 1.8, arcH = 2.5, trailId 
 // ============================================================================
 // LEVEL 1: ALIENOPOLIS (speed 0.65 -> diag step ~0.77 per 5 Z)
 // ============================================================================
+// One-shot stomp practice crates spawned right as the "Down in Air to Stomp" hint appears
+export const alienStompIntro = {
+  id: 'stomp_intro_crates',
+  tier: 1,
+  mirror: false,
+  items: [
+    { type: 'crate', x: 0, z: 0 },
+    { type: 'crate', x: 3.4, z: -32 },
+  ],
+};
+
 export const alienChunks = [
   // TIER 1 (0% - 30%): Readable warm-ups teaching zig-zag & tight coin sweeps
   {
@@ -322,6 +333,159 @@ export const tunnelChunks = [
       { type: 'crawler', x: 9.5, z: -60, dir: -1 },
       { type: 'crate', x: 0, z: -74 },
       ...coinArc(0, -34, 5, 0, 1.8, 2.5),
+    ],
+  },
+];
+
+// ============================================================================
+// LEVEL 3: A LITTLE SHOWER (Red desert meteor storm, speed 0.78 -> diag step ~0.64)
+// ============================================================================
+export const showerChunks = [
+  // TIER 1 (0% - 30%): First impacts, flanking drops, coin sightlines & early seekers
+  {
+    id: 'first_impact',
+    tier: 1,
+    jitterX: 1.5,
+    items: [
+      { type: 'meteor', x: -4.5, y: 34, z: 0 },
+      { type: 'meteor', x: 5.5, y: 48, z: -24 },
+      { type: 'crate', x: 0, z: -42 },
+      ...coinRun(-2.5, 14, 5, 0.64),
+    ],
+  },
+  {
+    id: 'meteor_flank_crates',
+    tier: 1,
+    jitterX: 1.4,
+    items: [
+      { type: 'meteor', x: -7.0, y: 36, z: 0 },
+      { type: 'meteor', x: 7.0, y: 44, z: -16 },
+      { type: 'seeker', x: 2.5, z: -38 },
+      { type: 'crate', x: -3.5, z: -50 },
+      ...coinRun(0, 14, 5, 0),
+    ],
+  },
+  {
+    id: 'sky_tap_seeker',
+    tier: 1,
+    jitterX: 1.2,
+    items: [
+      // Targeted drop forces an immediate dodge into twin flanking impacts + seeker
+      { type: 'meteor', aimPlayer: true, x: 0, y: 50, z: 0 },
+      { type: 'meteor', x: -5.5, y: 30, z: -26 },
+      { type: 'meteor', x: 5.5, y: 38, z: -38 },
+      { type: 'seeker', x: 0, z: -50 },
+      ...coinRun(2.4, 10, 5, -0.64),
+    ],
+  },
+
+  // TIER 2 (30% - 68%): Sweeping diagonal barrages, crater jump arcs & seeker ambushes
+  {
+    id: 'diagonal_barrage',
+    tier: 2,
+    jitterX: 1.2,
+    items: [
+      { type: 'meteor', x: -7.5, y: 28, z: 0 },
+      { type: 'meteor', x: -2.5, y: 36, z: -18 },
+      { type: 'meteor', x: 2.5, y: 44, z: -36 },
+      { type: 'meteor', x: 7.5, y: 50, z: -54 },
+      { type: 'crate', x: -4.0, z: -64 },
+      ...coinRun(5.2, 10, 5, -0.64),
+    ],
+  },
+  {
+    id: 'crater_hop_arc',
+    tier: 2,
+    jitterX: 1.0,
+    items: [
+      // Low center meteor lands early as a jumpable rolling boulder under a 5-coin arc
+      { type: 'meteor', x: 0, y: 20, z: -12 },
+      { type: 'meteor', x: -7.2, y: 46, z: -26 },
+      { type: 'meteor', x: 7.2, y: 46, z: -26 },
+      { type: 'seeker', x: -4.5, z: -48 },
+      { type: 'seeker', x: 4.5, z: -58 },
+      ...coinArc(0, 0, 5, 0, 1.8, 2.6),
+    ],
+  },
+  {
+    id: 'crossfire_shower',
+    tier: 2,
+    jitterX: 1.2,
+    items: [
+      { type: 'meteor', x: -6.8, y: 34, z: 0 },
+      { type: 'meteor', x: 6.8, y: 34, z: -6 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 52, z: -20 },
+      { type: 'seeker', x: -6.0, z: -36 },
+      { type: 'seeker', x: 6.0, z: -46 },
+      { type: 'crate', x: -2.8, z: -62 },
+      { type: 'crate', x: 2.8, z: -62 },
+      ...coinRun(0, 14, 5, 0),
+    ],
+  },
+  {
+    id: 'stomp_field',
+    tier: 2,
+    jitterX: 1.2,
+    items: [
+      { type: 'meteor', x: 6.5, y: 42, z: 0 },
+      { type: 'seeker', x: -5.5, z: -10 },
+      { type: 'meteor', x: -6.5, y: 48, z: -22 },
+      { type: 'seeker', x: 5.5, z: -28 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 54, z: -38 },
+      { type: 'seeker', x: 0, z: -48 },
+      ...coinRun(-2.2, 14, 5, 0.64),
+    ],
+  },
+
+  // TIER 3 (68% - 93%): Chaotic meteor storm gauntlets & crate jackpots
+  {
+    id: 'v_storm_gauntlet',
+    tier: 3,
+    jitterX: .8,
+    items: [
+      { type: 'meteor', x: 0, y: 24, z: 0 },
+      { type: 'meteor', x: -5.2, y: 36, z: -16 },
+      { type: 'meteor', x: 5.2, y: 36, z: -16 },
+      { type: 'meteor', x: -8.5, y: 48, z: -34 },
+      { type: 'meteor', x: 8.5, y: 48, z: -34 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 54, z: -48 },
+      { type: 'seeker', x: 0, z: -60 },
+      { type: 'crate', x: -4.0, z: -74 },
+      { type: 'crate', x: 4.0, z: -74 },
+      ...coinArc(0, 10, 5, 0, 1.8, 2.6),
+    ],
+  },
+  {
+    id: 'chaos_rain',
+    tier: 3,
+    jitterX: 1.6,
+    items: [
+      // Staggered multi-altitude shower keeping ground shaking & lanes shifting
+      { type: 'meteor', x: -6.0, y: 28, z: 0 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 48, z: -10 },
+      { type: 'meteor', x: 6.2, y: 34, z: -20 },
+      { type: 'meteor', x: -2.0, y: 44, z: -32 },
+      { type: 'seeker', x: -5.0, z: -40 },
+      { type: 'meteor', x: 4.8, y: 26, z: -46 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 56, z: -56 },
+      { type: 'seeker', x: 5.0, z: -66 },
+      ...coinRun(3.0, 14, 5, -0.64),
+    ],
+  },
+  {
+    id: 'meteor_finale_jackpot',
+    tier: 3,
+    jitterX: .8,
+    items: [
+      // Dramatic storm into a 3-crate smash jackpot echoing the original finale
+      { type: 'meteor', x: -6.5, y: 34, z: 0 },
+      { type: 'meteor', x: 6.5, y: 42, z: -14 },
+      { type: 'meteor', aimPlayer: true, x: 0, y: 52, z: -28 },
+      { type: 'seeker', x: -3.5, z: -42 },
+      { type: 'crate', x: -4.5, z: -56 },
+      { type: 'crate', x: 0, z: -64 },
+      { type: 'crate', x: 4.5, z: -72 },
+      ...coinRun(-2.6, 12, 5, 0.64),
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import {
-  EngineObject3D, buildExtrude, render3D, engineObjects, engineImageFont,
+  EngineObject3D, buildExtrude, render3D, engineObjects,
   tile, vec2, vec3, Trail3D,
   PI, tweak, timeDelta, time,
   clamp, lerp, rand, setPaused,
@@ -11,12 +11,14 @@ import {
 import config from '../data/config';
 import state from '../data/state';
 import keys from '../data/keys';
-import { dust, spark, jetpackFlame } from '../helpers/particles';
+import { dust, spark, grazeSpark, jetpackFlame } from '../helpers/particles';
 import { addCombo, addScore, resetCombo } from '../helpers/combo';
 import { playMusic, stopMusic } from '../helpers/music';
-import Alert from './alert';
+import { showCloseCall } from './callout';
 import Laser from './laser'
 import Ded from './ded'
+
+const PLAYER_EMISSIVE = .4;
 
 export default class Player extends EngineObject3D {
   constructor() {
@@ -31,6 +33,7 @@ export default class Player extends EngineObject3D {
     this.setCollision(true, true);
 
     this.pixelated = true;
+    this.emissive = PLAYER_EMISSIVE;
 
     this.moveSpeed = .1; // world units per frame
     this.thrust = .0002; // upward acceleration while boosting
@@ -374,17 +377,13 @@ export default class Player extends EngineObject3D {
         this.grazeCooldown = 1.5;
         addCombo(1);
         const bonus = addScore(50);
+        const dodgeDir = px >= o.pos3D.x ? 1 : -1;
         config.sfx?.play('graze');
-        new Alert({
-          text: `CLOSE CALL! +${bonus}`,
-          pos: vec2(0, 5.2),
-          fontSize: .52,
-          imageFont: engineImageFont,
-          col: 'pink',
-          outline: 'black',
-          teletype: false,
-          ttl: .8,
-          yVel: .05,
+        grazeSpark(this.pos3D.add(vec3(0, .6, 0)));
+        showCloseCall({
+          pos3D: this.pos3D.copy(),
+          bonus,
+          dodgeDir,
         });
         return;
       }
@@ -520,6 +519,7 @@ export default class Player extends EngineObject3D {
   loseLive(o) {
     if (this.recover > 0 || state.level?.exitReached || state.level?.bossDefeated) return
 
+    if (state.level) state.level.damaged = true;
     resetCombo();
     state.lives -= 1
     this.recover = 2
@@ -589,6 +589,7 @@ class PlayerPart extends EngineObject3D {
   constructor(pos, mesh) {
     super(pos, mesh);
 
+    this.emissive = PLAYER_EMISSIVE;
     this.flyingOff = false;
     this.flyGravity = .008;
     this.angularVelocity3D = vec3();

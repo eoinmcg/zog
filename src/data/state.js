@@ -2,7 +2,7 @@ import { TimerSystem } from "../helpers/timer";
 import equipment from "./equipment";
 import { getItem } from "../helpers/store";
 
-export const DEFAULT_HISCORE = 20000;
+export const DEFAULT_HISCORE = 25000;
 
 const createState = () => ({
   mute: false,

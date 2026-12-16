@@ -98,7 +98,7 @@ export default class Intro extends Scene {
     state.events.add(4.2, () => {
       this.stage = 1;
       config.sfx.play('jet');
-      this.setCaption("'TIL A UFO RUDELY INTERRUPTS!");
+      this.setCaption("WHEN A UFO RUDELY INTERRUPTS!");
     });
 
     // Stage 2 (5.0s): "Uh-oh" comedic freeze beat (0.8s of tense silence + green light)

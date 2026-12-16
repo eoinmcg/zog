@@ -17,7 +17,7 @@ import Grass from "../sprites/grass";
 import Ground, { getGroundConfig } from "../sprites/ground";
 import config from './config';
 import state from './state';
-import { alienChunks, tunnelChunks, nightChunks, swampChunks } from './chunks';
+import { alienStompIntro, alienChunks, tunnelChunks, showerChunks, nightChunks, swampChunks } from './chunks';
 
 const bgs = [
   alienGreen,
@@ -36,19 +36,23 @@ export default [
   {
     title: 'ALIENOPOLIS',
     speed: .65,
-    distance: 50,
+    distance: 68,
     weather: bgs[0],
     music: 3,
     groundCol: new Color(.1, .5, .5),
     setUp() { makeGround(this.groundCol, 'alien') },
     chunks: alienChunks,
+    chunkOptions: {
+      startDist: 335, // ~8.6s at speed 0.65: crates enter right as final air-stomp hint appears
+      opener: alienStompIntro,
+    },
     phases: [
-      { start: 10, end: 95, types: ['coins'], freq: [4, 6] },
+      { start: 18, end: 95, types: ['coins'], freq: [4, 6] },
       // { start: 0, end: 75, types: ['seeker'], freq: [3, 5] },
       { start: 40, end: 70, types: ['bat'], freq: [.5, 1.5] },
       // { start: 0, end: 75, types: ['crate'], freq: [3, 5] },
-      { start: 20, end: 90, types: ['crate'], freq: [2, 4] },
-      { start: 10, end: 40, types: ['totem'], freq: [.4, .8] },
+      { start: 18, end: 90, types: ['crate'], freq: [2, 4] },
+      { start: 24, end: 48, types: ['totem'], freq: [.4, .8] },
       { start: 60, end: 90, types: ['totem'], freq: [.4, .8] },
       // { start: 0, end: 75, types: ['wave.left', 'wave.right', 'wave.center'], freq: [3, 5] },
     ],
@@ -61,7 +65,7 @@ export default [
   {
     title: 'CRAWLSPACE',
     speed: .72,
-    distance: 60,
+    distance: 72,
     weather: bgs[2],
     music: 2,
     groundCol: new Color(.1, .4, .4),
@@ -90,7 +94,7 @@ export default [
   {
     title: 'A LITTLE SHOWER',
     speed: .78,
-    distance: 50,
+    distance: 62,
     weather: bgs[4],
     music: 4,
     groundCol: new Color(.9, .6, .6),
@@ -100,7 +104,9 @@ export default [
       hillStyle: 'jagged',
     },
     setUp() { makeGround(this.groundCol, 'desert') },
+    chunks: showerChunks,
     phases: [
+      { start: 5, end: 95, types: ['coins'], freq: [5, 7] },
       { start: 5, end: 15, types: ['meteor'], freq: [1, 2] },
       { start: 15, end: 30, types: ['seeker'], freq: [2, 3] },
       { start: 25, end: 30, types: ['meteor'], freq: [1, 2] },
@@ -116,7 +122,7 @@ export default [
   {
     title: 'NIGHT FRIGHT',
     speed: .84,
-    distance: 50,
+    distance: 62,
     weather: bgs[1],
     music: 5,
     groundCol: new Color(.4, .3, .4),
@@ -144,7 +150,7 @@ export default [
   {
     title: 'SHROOM SWAMP',
     speed: .86,
-    distance: 55,
+    distance: 68,
     weather: bgs[3],
     music: 8,
     groundCol: new Color(.68, .54, .82),
@@ -179,7 +185,7 @@ export default [
   {
     title: 'SPACE PORT',
     speed: .9,
-    distance: 50,
+    distance: 64,
     weather: bgs[6],
     music: 6,
     groundCol: new Color(.4, .3, .4),

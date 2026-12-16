@@ -19,6 +19,7 @@ import state, { resetState } from '../data/state';
 import { setItem } from '../helpers/store';
 
 import Alert from '../sprites/alert';
+import { showBanner, showCloseCall, toggleCalloutStyle } from '../sprites/callout';
 import Player from '../sprites/player';
 import Portal from '../sprites/portal';
 import Scene from './scene';
@@ -96,6 +97,7 @@ export default class Play extends Scene {
     state.waves.clear();
     this.displayScore = state.score;
     this.scorePop = 1;
+    this.promoSaved = null;
     resetCombo();
 
     const font = engineImageFont;
@@ -116,6 +118,7 @@ export default class Play extends Scene {
     state.level.exitReached = false
     state.level.bossDefeated = false
     state.level.ufoBoarded = false
+    state.level.damaged = false
     this.portalCameraTarget = undefined;
     this.cameraLookTarget = undefined;
     playMusic(state.level.music);
@@ -127,7 +130,7 @@ export default class Play extends Scene {
     }));
 
     const useChunks = (state.level.useChunks ?? config.useChunks) && state.level.chunks?.length;
-    this.chunkDirector = useChunks ? new ChunkDirector(state.level.chunks) : null;
+    this.chunkDirector = useChunks ? new ChunkDirector(state.level.chunks, state.level.chunkOptions) : null;
 
     state.speed = state.level.speed;
 
@@ -332,11 +335,55 @@ export default class Play extends Scene {
     if (!window.BUILD && keyWasPressed('KeyH')) {
       config.noHud = !config.noHud;
     }
+    if (!window.BUILD && keyWasPressed('KeyB')) {
+      const style = toggleCalloutStyle();
+      showBanner({
+        label: style === 'classic' ? '16-BIT STYLE!' : 'SEGA RIBBON!',
+        reward: '+2C',
+        accent: 'yellow',
+        stripe: 'orange',
+        ttl: 1.5,
+      });
+      if (state.player && !state.player.destroyed) {
+        showCloseCall({
+          pos3D: state.player.pos3D.copy(),
+          bonus: 50,
+          dodgeDir: 1,
+        });
+      }
+    }
+    if (!window.BUILD && keyWasPressed('KeyN')) {
+      this.calloutDemoIdx = ((this.calloutDemoIdx ?? -1) + 1) % 3;
+      if (this.calloutDemoIdx === 0) {
+        showBanner({
+          label: 'CLEAN SWEEP!',
+          reward: '+2C',
+          accent: 'yellow',
+          stripe: 'orange',
+          ttl: 1.35,
+        });
+      } else if (this.calloutDemoIdx === 1) {
+        showBanner({
+          label: 'SQUAD WIPED!',
+          reward: '+300',
+          accent: 'sky',
+          stripe: 'yellow',
+          ttl: 1.35,
+        });
+      } else if (state.player && !state.player.destroyed) {
+        showCloseCall({
+          pos3D: state.player.pos3D.copy(),
+          bonus: 50,
+          dodgeDir: state.player.pos3D.x > 0 ? -1 : 1,
+        });
+      }
+    }
 
     if (paused || state.gameOver) {
       this.handleUiInput();
     }
     this.handlePauseInput();
+    this.updatePromoShotScale();
 
     if (state.gameOver) {
       this.handleGameOverInput();
@@ -351,6 +398,24 @@ export default class Play extends Scene {
 
     if (this.uiInput === 'enter') {
       this.handlePauseMenuSelection();
+    }
+  }
+
+  // Dev-only promo shot boost: enlarge Kroki (and her child gear) when paused with HUD hidden
+  updatePromoShotScale() {
+    const p = state.player;
+    const active = !window.BUILD && paused && !state.hitStop && !!config.noHud && p && !p.destroyed && !p.hidden;
+    if (active && !this.promoSaved) {
+      const mult = 1.45;
+      this.promoSaved = { scale: p.scale3D.copy(), y: p.pos3D.y };
+      p.scale3D = this.promoSaved.scale.scale(mult);
+      p.pos3D.y = this.promoSaved.y + .5 * (mult - 1);
+    } else if (!active && this.promoSaved) {
+      if (p && !p.destroyed) {
+        p.scale3D = this.promoSaved.scale;
+        p.pos3D.y = this.promoSaved.y;
+      }
+      this.promoSaved = null;
     }
   }
 

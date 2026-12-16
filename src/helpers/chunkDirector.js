@@ -20,15 +20,16 @@ const TIER_GAPS = {
   3: [17, 23],
 };
 
-function spawnItem(item, x, z, trails, mirror) {
+function spawnItem(item, x, z, trails, squads, mirror) {
   const y = item.y ?? 1;
   switch (item.type) {
     case 'totem':
       new Totem(vec3(x, 2, z));
       break;
     case 'bat': {
+      const squad = item.formation ? (squads.get(item.formation.squadId ?? 0) || null) : null;
       const formation = item.formation
-        ? { ...item.formation, ampX: (item.formation.ampX ?? 5.5) * mirror }
+        ? { ...item.formation, ampX: (item.formation.ampX ?? 5.5) * mirror, squad }
         : null;
       new Bat(vec3(x, item.y ?? 3.6, z), formation);
       break;
@@ -50,9 +51,13 @@ function spawnItem(item, x, z, trails, mirror) {
     case 'skull':
       new Skull(vec3(x, item.y ?? 3.6, z));
       break;
-    case 'meteor':
-      new Meteor(vec3(x, item.y ?? 18, z));
+    case 'meteor': {
+      const mx = item.aimPlayer && state.player?.pos3D
+        ? clamp(state.player.pos3D.x + (item.x || 0) * mirror, -MAX_X, MAX_X)
+        : x;
+      new Meteor(vec3(mx, item.y ?? 42, z));
       break;
+    }
     case 'obstacle': {
       const angle = item.angle !== undefined && item.angle !== null
         ? item.angle * mirror
@@ -64,10 +69,11 @@ function spawnItem(item, x, z, trails, mirror) {
 }
 
 export default class ChunkDirector {
-  constructor(chunks) {
+  constructor(chunks, options = {}) {
     this.chunks = chunks || [];
     this.scrollDist = 0;
-    this.nextChunkAt = 44; // brief lead-in (~1.1s on L1)
+    this.nextChunkAt = options.startDist ?? 44; // brief lead-in (~1.1s on L1)
+    this.opener = options.opener || null;
     this.pending = [];     // staggered items spawned right as they hit SPAWN_Z
     this.lastChunkId = null;
     this.spawnedCount = 0;
@@ -82,8 +88,14 @@ export default class ChunkDirector {
   pickChunk(percent) {
     const tier = this.getTier(percent);
 
-    // Open with the level's signature Tier 1 warm-up chunk
-    if (this.spawnedCount === 0) {
+    // Optional one-shot tutorial opener (e.g., Level 1 stomp-practice crates)
+    if (this.opener && this.spawnedCount === 0) {
+      return this.opener;
+    }
+
+    // Open main flow with the level's signature Tier 1 warm-up chunk
+    const firstMainIdx = this.opener ? 1 : 0;
+    if (this.spawnedCount === firstMainIdx) {
       const opener = this.chunks.find(c => c.tier === 1);
       if (opener) return opener;
     }
@@ -103,13 +115,21 @@ export default class ChunkDirector {
     const jitter = chunk.jitterX ? rand(-chunk.jitterX, chunk.jitterX) : 0;
 
     // Group coins by trailId so each sightline triggers rising chimes & CLEAN SWEEP!
+    // Group formation bats by squadId so wiping the full formation awards SQUAD WIPED!
     const trails = new Map();
+    const squads = new Map();
     for (const item of chunk.items) {
-      if (item.type !== 'coin') continue;
-      const tid = item.trailId ?? 0;
-      const existing = trails.get(tid);
-      if (existing) existing.total += 1;
-      else trails.set(tid, { total: 1, collected: 0 });
+      if (item.type === 'coin') {
+        const tid = item.trailId ?? 0;
+        const existing = trails.get(tid);
+        if (existing) existing.total += 1;
+        else trails.set(tid, { total: 1, collected: 0 });
+      } else if (item.type === 'bat' && item.formation) {
+        const sid = item.formation.squadId ?? 0;
+        const existing = squads.get(sid);
+        if (existing) existing.total += 1;
+        else squads.set(sid, { total: 1, killed: 0, failed: false });
+      }
     }
 
     // Normalize relative Z so the front-most item starts at offset 0
@@ -159,6 +179,7 @@ export default class ChunkDirector {
         item,
         x,
         trails,
+        squads,
         mirror,
       });
     }
@@ -190,7 +211,7 @@ export default class ChunkDirector {
     while (i < this.pending.length && this.pending[i].triggerDist <= this.scrollDist) {
       const entry = this.pending[i];
       const overshoot = this.scrollDist - entry.triggerDist;
-      spawnItem(entry.item, entry.x, SPAWN_Z + overshoot, entry.trails, entry.mirror);
+      spawnItem(entry.item, entry.x, SPAWN_Z + overshoot, entry.trails, entry.squads, entry.mirror);
       i++;
     }
     if (i > 0) {

@@ -44,7 +44,7 @@ export default class Help extends Scene {
     render3D.camera.lookAt(vec3(7, 5, -100));
     // new CameraControl3D(vec3(0, 1, 0), 10, .45, .003);
 
-    this.selectedIndex = 0;
+    this.selectedIndex = 3;
     this.boxes = [
       new TextBox(this, vec2(0, -5), vec2(9, .7), 'code & gfx: @eoinmcg', 'https://eoinmcgrath.com', gray),
       new TextBox(this, vec2(0, -7), vec2(9, .7), 'music: by David KBD', 'https://davidkbd.itch.io/interstellar-vol2-edm-metal-music-pack', gray),

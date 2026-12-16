@@ -140,6 +140,9 @@ if (params.s) {
 if (!window.BUILD && params.nohud === '1') {
   config.noHud = true;
 }
+if (params.callout === 'classic' || params.callout === 'sega') {
+  config.calloutStyle = params.callout;
+}
 
 await preloadFont()
 setLoadProgress(10)

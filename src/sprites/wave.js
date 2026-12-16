@@ -1,9 +1,9 @@
 import {
-  vec2, vec3, timeDelta, clamp, lerp, engineImageFont,
+  vec2, vec3, timeDelta, clamp, lerp,
 } from 'littlejsengine';
 
 import Baddie from './baddie';
-import Alert from './alert';
+import { showBanner } from './callout';
 import config from '../data/config';
 import state from '../data/state';
 import { addCombo, addScore } from '../helpers/combo';
@@ -125,16 +125,14 @@ export default class Wave extends Baddie {
       addCombo(3);
       const bonus = addScore(100);
       config.sfx.play('score', false, 1, 1.25, 0);
-      new Alert({
-        text: `SQUAD WIPED! +${bonus}`,
-        pos: vec2(0, 6.2),
-        fontSize: .6,
-        imageFont: engineImageFont,
-        col: 'sky',
-        outline: 'black',
-        teletype: false,
-        ttl: 1.1,
-        yVel: .05,
+      config.medalByKey?.squad_wiper?.unlock();
+      showBanner({
+        label: 'SQUAD WIPED!',
+        reward: `+${bonus}`,
+        accent: 'sky',
+        stripe: 'yellow',
+        rewardTextCol: 'black',
+        ttl: 1.3,
       });
     }
   }

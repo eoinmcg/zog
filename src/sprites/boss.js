@@ -313,6 +313,9 @@ export default class Boss extends EngineObject3D {
     if (this.dead) return;
     this.dead = true;
     state.level.bossDefeated = true;
+    if (!state.level.damaged) {
+      config.medalByKey?.untouchable?.unlock();
+    }
     state.level.ufoBoarded = false;
     this.destroy();
 

@@ -1,3 +1,4 @@
+// gah! runs like crap - dont use :(
 import {
   Shader, EngineObject3D, Light3D, LensFlare3D, ParticleEmitter3D,
   engineObjects, render3D, lerp,

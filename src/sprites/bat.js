@@ -1,10 +1,12 @@
 import {
-  vec3, rand, sin, time, timeDelta, clamp, PI,
+  vec2, vec3, rand, sin, time, timeDelta, clamp, PI,
 } from 'littlejsengine';
 import Baddie from './baddie';
+import { showBanner } from './callout';
 import config from '../data/config';
 import state from '../data/state';
-import { fire, spark } from '../helpers/particles';
+import { spark } from '../helpers/particles';
+import { addCombo, addScore } from '../helpers/combo';
 
 export default class Bat extends Baddie {
   constructor(pos, formation = null) {
@@ -21,6 +23,7 @@ export default class Bat extends Baddie {
     this.minY = this.scale3D.y * .5 + .15;
     this.size3D = vec3(1.1, 1.1, 1.8);
     this.formation = formation;
+    this.squadCounted = false;
 
     if (state.level?.batGlow) {
       this.emissive = 1;
@@ -64,6 +67,36 @@ export default class Bat extends Baddie {
     }
 
     if (rand() > (config.lowQuality ? .94 : .85)) { spark(this.pos3D) }
+  }
+
+  destroy(o) {
+    const squad = this.formation?.squad;
+    if (squad && squad.total >= 2 && !this.squadCounted) {
+      this.squadCounted = true;
+      if (!squad.failed && o && o.name === 'laser') {
+        squad.killed += 1;
+        if (squad.killed >= squad.total) {
+          squad.failed = true; // prevent any duplicate award
+          addCombo(3);
+          const bonus = addScore(100);
+          config.sfx.play('score', false, 1, 1.25, 0);
+          config.medalByKey?.squad_wiper?.unlock();
+          showBanner({
+            label: 'SQUAD WIPED!',
+            reward: `+${bonus}`,
+            accent: 'sky',
+            stripe: 'yellow',
+            rewardTextCol: 'black',
+            ttl: 1.3,
+          });
+        }
+      } else {
+        // Escaped off-screen or collided with player -> squad wipe forfeited
+        squad.failed = true;
+      }
+    }
+
+    super.destroy();
   }
 }
 

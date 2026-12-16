@@ -121,6 +121,9 @@ export default class Portal extends EngineObject3D {
       o.destroy();
       state.speed = 0;
       state.level.exitReached = true;
+      if (!state.level.damaged) {
+        config.medalByKey?.untouchable?.unlock();
+      }
       state.level.portalExitPos = this.pos3D.copy().add(vec3(0, 0, -5));
 
       state.events.add(.1, () => {

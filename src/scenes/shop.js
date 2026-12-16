@@ -261,13 +261,14 @@ export default class Shop extends Scene {
     const minX = Math.round(maxChars * fontSize * .36 + 16 * scale);
     const textX = Math.max(minX, screenPos.x);
 
+    const outlineWidth = Math.max(3, Math.round(6 * scale));
     lines.forEach((line, idx) => {
       drawTextScreen(
         line,
         vec2(textX, startY + idx * lineHeight),
         fontSize,
         config.palette.grass.col,
-        2,
+        outlineWidth,
         config.palette.black.col
       );
     });
@@ -368,6 +369,9 @@ export default class Shop extends Scene {
     state.coins -= cost;
     o.stats.current += 1;
     o.stats.owned = true;
+    if (o.stats.max && o.stats.current >= o.stats.max) {
+      config.medalByKey?.locked_loaded?.unlock();
+    }
 
     o.popScale = 1.35;
     o.spinBoost = .28;

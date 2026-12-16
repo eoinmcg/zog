@@ -30,12 +30,16 @@ const random = (min, max) => min + Math.random() * (max - min);
 // a 2D canvas context. Presets can use these or bring their own.
 // ----------------------------------------------------------------------------
 
-export function makeTexture(painter, width, height, pixelated = false) {
+const GL_REPEAT = 0x2901;
+const GL_CLAMP_TO_EDGE = 0x812F;
+const LAYER_NORMAL = vec3(0, 0, 1);
+
+export function makeTexture(painter, width, height, pixelated = false, wrap = false) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   painter(canvas.getContext('2d'), width, height);
-  return new TextureInfo(canvas, true, false, pixelated);
+  return new TextureInfo(canvas, true, wrap, pixelated);
 }
 
 export const painters =
@@ -212,13 +216,14 @@ export default class Weather {
   setupLayers(preset) {
     // Either `tile` (a TileInfo, or a function returning one) to draw straight from the
     // loaded spritesheet, or `paint` (a canvas painter) with texWidth / texHeight.
-    const build = (item) => ({
+    const build = (wrap) => (item) => ({
       ...item, texture: item.tile
         ? (typeof item.tile === 'function' ? item.tile() : item.tile)
-        : makeTexture(item.paint, item.texWidth, item.texHeight, item.pixelated ?? false)
+        : makeTexture(item.paint, item.texWidth, item.texHeight, item.pixelated ?? false, wrap)
     });
-    this.layers = (preset.layers || []).map(build);     // wide, repeating, may drift
-    this.sprites = (preset.sprites || []).map(build);   // single billboards (planet, moons)
+    // Horizon layers repeat seamlessly along X while clamping top/bottom along Y
+    this.layers = (preset.layers || []).map(build([GL_REPEAT, GL_CLAMP_TO_EDGE]));
+    this.sprites = (preset.sprites || []).map(build(false));   // single billboards (planet, moons)
   }
 
   // ---- rain: one particle emitter above the road ---------------------------
@@ -753,13 +758,39 @@ export default class Weather {
       render3D.drawBillboard(vec3(...sprite.pos), vec2(...sprite.size), sprite.texture, tint(sprite.tint),
         (sprite.angle || 0) + (sprite.spin || 0) * this.time);
 
-    // scrolling layers: three copies side by side so the screen is always
-    // covered; the offset makes them drift (scroll = 0 keeps them still)
+    // Scrolling horizon layers: world-aligned XY quads facing +Z (not camera-tilting
+    // billboards), so camera yaw/roll never opens gaps or stair-steps between tiles.
     for (const layer of this.layers) {
-      const offset = (this.time * layer.scroll) % layer.w;
-      for (let i = -2; i <= 1; i++)
-        render3D.drawBillboard(vec3(i * layer.w + offset, layer.y, layer.z),
-          vec2(layer.w, layer.h), layer.texture, tint(layer.tint));
+      const col = tint(layer.tint);
+      const yTop = layer.y + layer.h * .5;
+      const yBot = layer.y - layer.h * .5;
+
+      if (layer.tile) {
+        // Spritesheet sub-tiles cannot use gl.REPEAT, so stitch adjacent XY quads with shared edges
+        const offset = (this.time * layer.scroll) % layer.w;
+        const uvs = [vec2(0, 0), vec2(0, 1), vec2(1, 0), vec2(1, 1)];
+        for (let i = -2; i <= 1; i++) {
+          const x0 = (i - .5) * layer.w + offset;
+          const x1 = x0 + layer.w;
+          render3D.drawStripUnlit(
+            [vec3(x0, yTop, layer.z), vec3(x0, yBot, layer.z), vec3(x1, yTop, layer.z), vec3(x1, yBot, layer.z)],
+            LAYER_NORMAL, uvs, col, layer.texture
+          );
+        }
+      } else {
+        // Single wide UV-repeating quad: zero tile seams and consistent Z sorting across the whole screen
+        const halfReps = 3;
+        const halfW = layer.w * halfReps;
+        const uShift = -((this.time * layer.scroll) % layer.w) / layer.w;
+        const u0 = -halfReps + uShift;
+        const u1 = halfReps + uShift;
+        render3D.drawStripUnlit(
+          [vec3(-halfW, yTop, layer.z), vec3(-halfW, yBot, layer.z), vec3(halfW, yTop, layer.z), vec3(halfW, yBot, layer.z)],
+          LAYER_NORMAL,
+          [vec2(u0, 0), vec2(u0, 1), vec2(u1, 0), vec2(u1, 1)],
+          col, layer.texture
+        );
+      }
     }
 
     // sun: big soft glow behind a small bright disc

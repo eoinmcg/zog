@@ -32,6 +32,7 @@ export default {
   tracks: [],
   music: null,
   useChunks: true, // true = choreographed encounter chunks (where defined), false = original random phases
+  calloutStyle: 'classic', // 'classic' (16-bit outlined strobe) | 'sega' (skewed ribbon banner)
   ground: {
     scrollingPattern: true, // #1: scrolling patterned outer ground
     laneBorders: true,      // #2: center track with ±12 playable lane rails

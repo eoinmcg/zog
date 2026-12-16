@@ -199,8 +199,8 @@ export default
       glow: { size: 150, color: rgb(.9, .4, 1, .5) },
       disc: { size: 36, color: rgb(1, 1, 1, 1), paint: trippyOrb, texSize: 256 },
       flare: {
-        size: 1.2, count: 9, intensity: .6, saturation: .9, color: hsl(.85, .8, .85),
-        shapes: ['ring', 'hex', 'glow', 'disc'], seed: 21
+        size: .85, count: 4, intensity: .22, saturation: .45, color: hsl(.85, .7, .85),
+        shapes: ['ring', 'glow', 'disc'], seed: 21
       },
     },
 
@@ -248,35 +248,9 @@ export default
         // },
       ],
 
-    // Rising glowing spores drifting up through the swamp air
-    rain:
-    {
-      position: vec3(0, .3, -15),
-      area: vec3(44, 0, 54),          // flat sheet near swamp floor
-      rate: 28,
-      lifetime: 5.5,
-      speed: .025,
-      size: [.18, .03],
-      colorStart: [rgb(.55, 1, .95, .65), rgb(1, .55, .95, .65)],
-      colorEnd: [rgb(.55, 1, .95, 0), rgb(1, .55, .95, 0)],
-      rotation: vec3(0, 0, 0),        // emitter "up" = world up
-      cone: .55,
-      additive: true,
-      streak: 0,                      // plain glowing spore orbs
-    },
-    screenRain:
-    {
-      rate: 45,
-      life: 7,
-      direction: Math.PI,             // straight up
-      speed: [.03, .1],               // screen heights per second; bigger ones drift faster
-      length: [0, 0],                 // round glowing dots
-      size: [6, 16],                  // dot diameter in pixels
-      colors: [rgb(.7, 1, 1), rgb(1, .7, 1)],
-      alpha: 1,
-      additive: true,                 // glow
-      wobble: .03,                    // sway as they rise
-    },
+    // Floaty spores disabled so the toxic pool green bubbles stand out cleanly
+    rain: null,
+    screenRain: null,
 
     lightning: null,
   };

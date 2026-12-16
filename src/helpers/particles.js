@@ -10,25 +10,25 @@ function getBubbleTexture() {
   const c = size / 2;
   const r = size * .42;
 
-  // Translucent glowing fill
+  // Vivid glowing green bubble fill
   const fill = g.createRadialGradient(c - r * .25, c - r * .25, r * .1, c, c, r);
-  fill.addColorStop(0, 'rgba(220, 255, 190, .55)');
-  fill.addColorStop(.65, 'rgba(120, 255, 90, .35)');
-  fill.addColorStop(1, 'rgba(80, 230, 60, .85)');
+  fill.addColorStop(0, 'rgba(210, 255, 175, .7)');
+  fill.addColorStop(.55, 'rgba(60, 245, 70, .55)');
+  fill.addColorStop(1, 'rgba(0, 215, 50, .95)');
   g.fillStyle = fill;
   g.beginPath();
   g.arc(c, c, r, 0, PI * 2);
   g.fill();
 
-  // Crisp bright bubble rim
-  g.strokeStyle = 'rgba(210, 255, 170, .95)';
-  g.lineWidth = 3;
+  // Bold bright neon-green bubble rim
+  g.strokeStyle = 'rgba(175, 255, 120, 1)';
+  g.lineWidth = 4.5;
   g.stroke();
 
-  // Little white specular highlight
-  g.fillStyle = 'rgba(255, 255, 255, .95)';
+  // Crisp white specular highlight
+  g.fillStyle = 'rgba(255, 255, 255, .98)';
   g.beginPath();
-  g.arc(c - r * .34, c - r * .34, r * .2, 0, PI * 2);
+  g.arc(c - r * .34, c - r * .34, r * .22, 0, PI * 2);
   g.fill();
 
   return bubbleTexture = new TextureInfo(g.canvas, true, false);
@@ -48,6 +48,20 @@ export function spark(pos) {
     .2, .3, true                       // fade, randomness, additive
   );
   sparks.trailTime = config.lowQuality ? 0 : .05;
+}
+
+export function grazeSpark(pos) {
+  const sparks = new ParticleEmitter3D(
+    pos,
+    .35, .04,                              // emitSize, emitTime
+    qRate(260), PI, tile(0, config.tileSize), // crisp radial pop
+    hsl(.93, 1, .78), hsl(.15, 1, .9),     // hot pink & bright gold-white
+    hsl(.93, 1, .55, 0), hsl(.12, 1, .6, 0),
+    .32, .34, .06,                         // short punchy lifetime
+    .26, .93, 0,                           // fast outward burst
+    .12, .35, true                         // additive glow
+  );
+  sparks.trailTime = config.lowQuality ? 0 : .04;
 }
 
 export function dust(pos) {
@@ -168,14 +182,14 @@ export function portalParticles(pos) {
 
 export function toxicPoolBubbles(pos, width = 9, depth = 2.6) {
   const emitter = new ParticleEmitter3D(
-    pos.add(vec3(0, .14, 0)),
-    vec3(width * .85, .05, depth * .75), 0, // emitSize, continuous emitTime
-    qRate(24), .2, getBubbleTexture(),      // rate, upward cone, bubble texture
-    hsl(.33, 1, .68, .95), hsl(.25, 1, .72, .9),
-    hsl(.35, 1, .55, 0),   hsl(.22, 1, .6, 0),
-    .72, .24, .68,                          // lifetime, swell from .24 -> .68 as it rises
-    .04, .98, .0018,                        // gentle upward float
-    .22, .4, false                          // fade, randomness, non-additive for crisp rim
+    pos.add(vec3(0, .16, 0)),
+    vec3(width * .88, .05, depth * .78), 0, // emitSize, continuous emitTime
+    qRate(28), .2, getBubbleTexture(),      // balanced rate, upward cone, bubble texture
+    hsl(.33, 1, .62, 1),   hsl(.28, 1, .68, 1),
+    hsl(.34, 1, .52, 0),   hsl(.26, 1, .58, 0),
+    .88, .26, .82,                          // swell .26 -> .82 as they rise
+    .048, .98, .002,                        // steady upward float
+    .2, .4, false                           // fade, randomness, non-additive for crisp rim
   );
   emitter.emitFlat = true;
   emitter.emissive = 1;

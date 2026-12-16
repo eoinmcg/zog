@@ -13,17 +13,24 @@ const random = (min, max) => min + Math.random() * (max - min);
 // (g = 2D context, w and h = canvas size) once at startup.
 // ----------------------------------------------------------------------------
 
-// Sharp crystal ridge with a glowing outline
+// Sharp crystal ridge with a glowing outline (matched left/right edge for seamless tiling)
 const crystalRidge = (g, w, h) => {
+  const edgeY = h - 55;
   g.beginPath();
   g.moveTo(0, h);
+  g.lineTo(0, edgeY);
   let x = 0;
-  while (x < w) {
+  while (x < w - 30) {
     const peakWidth = random(18, 60);
-    g.lineTo(x + peakWidth * .4, h - random(50, 230));     // peak
-    g.lineTo(x + peakWidth, h - random(30, 80));      // valley
+    const peakX = Math.min(x + peakWidth * .4, w - 16);
+    const valleyX = Math.min(x + peakWidth, w - 12);
+    g.lineTo(peakX, h - random(50, 230));      // peak
+    if (valleyX < w - 12) {
+      g.lineTo(valleyX, h - random(30, 80));   // valley
+    }
     x += peakWidth;
   }
+  g.lineTo(w, edgeY);
   g.lineTo(w, h);
   g.closePath();
 

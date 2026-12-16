@@ -1,13 +1,13 @@
 import {
   EngineObject3D, buildExtrude, Light3D,
-  tile, vec2, vec3, rand, WHITE, engineImageFont
+  tile, vec2, vec3, rand, WHITE
 } from 'littlejsengine'
 
 import config from "../data/config";
 import state from "../data/state";
 import { boom } from "../helpers/particles";
 import { addScore } from "../helpers/combo";
-import Alert from "./alert";
+import { showBanner } from "./callout";
 
 let heartMesh;
 
@@ -60,16 +60,13 @@ export default class Heart extends EngineObject3D {
     } else {
       config.sfx.play('score')
       const bonus = addScore(150)
-      new Alert({
-        text: `MAX LIVES! +${bonus}`,
-        pos: vec2(0, 6.2),
-        fontSize: .6,
-        imageFont: engineImageFont,
-        col: 'grass',
-        outline: 'black',
-        teletype: false,
-        ttl: .9,
-        yVel: .05,
+      showBanner({
+        label: 'MAX LIVES!',
+        reward: `+${bonus}`,
+        accent: 'grass',
+        stripe: 'yellow',
+        rewardTextCol: 'black',
+        ttl: 1.15,
       });
     }
   }

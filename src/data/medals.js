@@ -50,5 +50,37 @@ export default {
     icon: '🥾',
     // ng: add Newgrounds medal ID when created
     wd: 'stomper',
-  }
+  },
+  squad_wiper: {
+    id: 6,
+    name: 'Squad Wiper',
+    desc: 'Wipe out an entire enemy squadron!',
+    icon: '🎯',
+    // ng: add Newgrounds medal ID when created
+    wd: 'squad_wiper',
+  },
+  combo_king: {
+    id: 7,
+    name: 'Combo King',
+    desc: 'Reach the maximum 5X combo multiplier!',
+    icon: '⚡',
+    // ng: add Newgrounds medal ID when created
+    wd: 'combo_king',
+  },
+  untouchable: {
+    id: 8,
+    name: 'Untouchable',
+    desc: 'Clear any level without taking damage!',
+    icon: '🛡️',
+    // ng: add Newgrounds medal ID when created
+    wd: 'untouchable',
+  },
+  locked_loaded: {
+    id: 9,
+    name: 'Locked & Loaded',
+    desc: 'Max out the RayGun or Jetpack!',
+    icon: '🔫',
+    // ng: add Newgrounds medal ID when created
+    wd: 'locked_loaded',
+  },
 }

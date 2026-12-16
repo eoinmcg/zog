@@ -66,16 +66,19 @@ const milkyWay = (g, w, h) => {
 // Mountain ridge with snow on the tall peaks and a pale moonlit edge.
 // (Snow is just a light gradient painted over the top of the ridge shape.)
 const snowyRidge = (g, w, h) => {
+  const edgeY = h - 55;
   const trace = () => {
     g.beginPath();
     g.moveTo(0, h);
+    g.lineTo(0, edgeY);
     let x = 0, up = true;
-    while (x < w) {
+    while (x < w - 30) {
       const step = random(14, 44);
-      g.lineTo(x + step, up ? h - random(70, 235) : h - random(25, 90));
-      x += step;
+      x = Math.min(x + step, w - 16);
+      g.lineTo(x, up ? h - random(70, 235) : h - random(25, 90));
       up = !up;
     }
+    g.lineTo(w, edgeY);
     g.lineTo(w, h);
     g.closePath();
   };

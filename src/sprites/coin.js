@@ -1,13 +1,13 @@
 import {
   EngineObject3D, buildExtrude, Light3D,
-  tile, vec2, vec3, rand, YELLOW, engineImageFont
+  tile, vec2, vec3, rand, YELLOW
 } from 'littlejsengine'
 
 import config from "../data/config";
 import state from "../data/state";
 import { collect } from "../helpers/particles";
 import { addCombo, addScore } from "../helpers/combo";
-import Alert from "./alert";
+import { showBanner } from "./callout";
 
 let coinMesh;
 
@@ -66,16 +66,13 @@ export default class Coin extends EngineObject3D {
         state.coins += 2;
         state.levelCoinsCollected += 2;
         config.sfx.play('score', false, 1, 1.15, 0);
-        new Alert({
-          text: 'CLEAN SWEEP! +2C',
-          pos: vec2(0, 6.2),
-          fontSize: .6,
-          imageFont: engineImageFont,
-          col: 'yellow',
-          outline: 'black',
-          teletype: false,
-          ttl: 1,
-          yVel: .05,
+        showBanner({
+          label: 'CLEAN SWEEP!',
+          reward: '+2C',
+          accent: 'yellow',
+          stripe: 'orange',
+          rewardTextCol: 'black',
+          ttl: 1.25,
         });
       }
     } else {
