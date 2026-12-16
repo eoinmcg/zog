@@ -1,6 +1,6 @@
 # Escape From Zog!
 
-Entry for [LittleJS Game Jam 2026](https://itch.io/jam/littlejs-jam)
+Good old fashioned retro arcade action.
 
 By [@eoinmcg](https://twitter.com/eoinmcg)
  ![Banner](https://raw.githubusercontent.com/eoinmcg/zog/main/promo/splash.png "Banner")
@@ -13,9 +13,9 @@ By [@eoinmcg](https://twitter.com/eoinmcg)
 ## Play here
 [Latest version](https://eoinmcgrath.com/zog)
 
-[itch.io](https://eoinmcg.itch.io/escape-from-zog)
-
 [NewGrounds](https://www.newgrounds.com/portal/view/1060388)
+
+[itch.io](https://eoinmcg.itch.io/escape-from-zog)
 
 
 ----
