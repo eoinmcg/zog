@@ -40,7 +40,7 @@ export default {
     roadsideProps: true,    // #4: 3D upright roadside props (false = original flat grass tiles)
     grass: true,            // false = disable both 3D roadside props and flat grass tiles
     outerHills: true,       // #5: rolling 3D hills outside the playable track
-    worldCurve: false,       // subtle Subway Surfers-style vertex curve toward horizon
+    worldCurve: true,       // subtle Subway Surfers-style vertex curve toward horizon
   },
 }
 

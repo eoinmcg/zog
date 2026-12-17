@@ -40,7 +40,7 @@ export default {
     name: 'Unstoppable',
     desc: 'Escape planet Zog without continuing!',
     icon: '🔥',
-    // ng: add Newgrounds medal ID when created
+    ng: 95624,
     wd: 'unstoppable',
   },
   stomper: {
@@ -48,7 +48,7 @@ export default {
     name: 'Stomper',
     desc: 'Smash a crate or baddie with a stomp!',
     icon: '🥾',
-    // ng: add Newgrounds medal ID when created
+    ng: 95625,
     wd: 'stomper',
   },
   squad_wiper: {
@@ -56,7 +56,7 @@ export default {
     name: 'Squad Wiper',
     desc: 'Wipe out an entire enemy squadron!',
     icon: '🎯',
-    // ng: add Newgrounds medal ID when created
+    ng: 95626,
     wd: 'squad_wiper',
   },
   streak_freak: {
@@ -64,7 +64,7 @@ export default {
     name: 'Streak Freak',
     desc: 'Reach the maximum 5X combo multiplier!',
     icon: '⚡',
-    // ng: add Newgrounds medal ID when created
+    ng: 95627,
     wd: 'streak_freak',
   },
   untouchable: {
@@ -72,7 +72,7 @@ export default {
     name: 'Untouchable',
     desc: 'Clear any level without taking damage!',
     icon: '🛡️',
-    // ng: add Newgrounds medal ID when created
+    ng: 95628,
     wd: 'untouchable',
   },
   locked_loaded: {
@@ -80,7 +80,7 @@ export default {
     name: 'Locked & Loaded',
     desc: 'Max out the RayGun or Jetpack!',
     icon: '🔫',
-    // ng: add Newgrounds medal ID when created
+    ng: 95629,
     wd: 'locked_loaded',
   },
 }
